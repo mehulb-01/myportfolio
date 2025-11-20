@@ -24,6 +24,12 @@ const Hero = () => {
         
         <div className="flex gap-4 justify-center flex-wrap">
           <a 
+            href="#about" 
+            className="px-8 py-3 bg-transparent text-primary font-medieval text-lg hover:bg-primary/10 transition-colors border-2 border-primary"
+          >
+            Check Portfolio
+          </a>
+          <a 
             href="#projects" 
             className="px-8 py-3 bg-primary text-primary-foreground font-medieval text-lg hover:bg-primary/90 transition-colors border-2 border-gold"
           >
