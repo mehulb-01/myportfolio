@@ -3,23 +3,23 @@ import { Scroll, Hammer, Shield, Swords } from "lucide-react";
 const skills = [
   {
     icon: Scroll,
-    title: "Ancient Wisdom",
-    description: "Knowledge passed down through generations of master craftsmen",
+    title: "Frontend Development",
+    description: "React, TypeScript, Next.js, and modern UI frameworks",
   },
   {
     icon: Hammer,
-    title: "Master Craftsmanship",
-    description: "Precision and artistry in every creation",
+    title: "Backend Engineering",
+    description: "Node.js, Python, REST APIs, and microservices architecture",
   },
   {
     icon: Shield,
-    title: "Fortified Solutions",
-    description: "Built to withstand the test of time",
+    title: "Cloud & DevOps",
+    description: "AWS, Docker, CI/CD pipelines, and infrastructure as code",
   },
   {
     icon: Swords,
-    title: "Strategic Vision",
-    description: "Carefully planned campaigns for success",
+    title: "Database Design",
+    description: "SQL, NoSQL, optimization, and data modeling",
   },
 ];
 
@@ -29,7 +29,7 @@ const Skills = () => {
       <div className="container max-w-6xl mx-auto">
         <div className="text-center mb-16 animate-fade-in">
           <h2 className="text-5xl md:text-6xl font-medieval text-primary mb-4 text-shadow-gold">
-            Skills & Expertise
+            Technical Skills
           </h2>
           <div className="w-32 h-1 bg-gold mx-auto" />
         </div>

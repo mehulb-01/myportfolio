@@ -2,24 +2,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 const projects = [
   {
-    title: "The Great Cathedral",
-    description: "A magnificent structure of soaring ambition, crafted with devotion and precision over many seasons.",
-    year: "MMXXIII",
+    title: "E-Commerce Platform",
+    description: "Full-stack marketplace with payment integration, real-time inventory management, and microservices architecture.",
+    year: "2023",
   },
   {
-    title: "Royal Tapestry",
-    description: "Intricate patterns woven with golden threads, telling stories of valor and wisdom.",
-    year: "MMXXIII",
+    title: "Analytics Dashboard",
+    description: "Data visualization platform with WebSocket connections, Redis caching, and GraphQL API.",
+    year: "2023",
   },
   {
-    title: "Illuminated Codex",
-    description: "Ancient knowledge preserved in gilded pages, each letter a work of art unto itself.",
-    year: "MMXXII",
+    title: "API Gateway Service",
+    description: "Scalable REST API with JWT authentication, rate limiting, and comprehensive documentation.",
+    year: "2022",
   },
   {
-    title: "Castle Fortifications",
-    description: "Impenetrable walls and towers designed to stand strong against any siege.",
-    year: "MMXXII",
+    title: "DevOps Pipeline",
+    description: "CI/CD infrastructure with automated testing, containerization, and zero-downtime deployments.",
+    year: "2022",
   },
 ];
 
@@ -29,7 +29,7 @@ const Projects = () => {
       <div className="container max-w-6xl mx-auto">
         <div className="text-center mb-16 animate-fade-in">
           <h2 className="text-5xl md:text-6xl font-medieval text-primary mb-4 text-shadow-gold">
-            Works of Renown
+            Featured Projects
           </h2>
           <div className="w-32 h-1 bg-gold mx-auto" />
         </div>
