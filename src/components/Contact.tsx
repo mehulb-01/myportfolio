@@ -9,7 +9,7 @@ const Contact = () => {
       <div className="container max-w-4xl mx-auto">
         <div className="text-center mb-16 animate-fade-in">
           <h2 className="text-5xl md:text-6xl font-medieval text-primary mb-4 text-shadow-gold">
-            Send a Missive
+            Get In Touch
           </h2>
           <div className="w-32 h-1 bg-gold mx-auto" />
         </div>
@@ -24,8 +24,8 @@ const Contact = () => {
               <div className="flex items-start gap-4">
                 <Mail className="w-6 h-6 text-gold mt-1" />
                 <div>
-                  <p className="font-medieval text-lg text-primary">By Raven Post</p>
-                  <p className="text-foreground/80">artisan@medieval.realm</p>
+                  <p className="font-medieval text-lg text-primary">Email</p>
+                  <p className="text-foreground/80">mehul@example.com</p>
                 </div>
               </div>
               
@@ -33,15 +33,15 @@ const Contact = () => {
                 <MapPin className="w-6 h-6 text-gold mt-1" />
                 <div>
                   <p className="font-medieval text-lg text-primary">Location</p>
-                  <p className="text-foreground/80">The Great Hall, Castle Keep</p>
+                  <p className="text-foreground/80">Available for Remote Work</p>
                 </div>
               </div>
             </div>
             
             <div className="mt-8 p-6 bg-card border-2 border-primary">
               <p className="text-foreground/80 leading-relaxed italic">
-                "Whether you seek to commission a new work or simply wish to exchange words, 
-                I welcome all messengers to my hall."
+                "Open to discussing new projects, collaborations, and opportunities. 
+                Let's build something great together."
               </p>
             </div>
           </div>
@@ -53,7 +53,7 @@ const Contact = () => {
                   Your Name
                 </label>
                 <Input 
-                  placeholder="Enter thy name" 
+                  placeholder="Your name" 
                   className="border-2 border-stone bg-background"
                 />
               </div>
@@ -63,7 +63,7 @@ const Contact = () => {
                   Your Message
                 </label>
                 <Textarea 
-                  placeholder="Pen thy message here..." 
+                  placeholder="Your message..." 
                   rows={6}
                   className="border-2 border-stone bg-background resize-none"
                 />

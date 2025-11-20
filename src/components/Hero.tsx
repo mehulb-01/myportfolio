@@ -15,11 +15,11 @@ const Hero = () => {
         </div>
         
         <h1 className="text-6xl md:text-8xl font-medieval text-primary mb-6 text-shadow-gold">
-          Medieval Artisan
+          Mehul.
         </h1>
         
         <p className="text-xl md:text-2xl text-foreground/80 max-w-2xl mx-auto mb-8 font-serif">
-          Crafting Digital Wonders with the Spirit of Ancient Masters
+          Full-Stack Developer & Software Engineer
         </p>
         
         <div className="flex gap-4 justify-center flex-wrap">
@@ -27,13 +27,13 @@ const Hero = () => {
             href="#projects" 
             className="px-8 py-3 bg-primary text-primary-foreground font-medieval text-lg hover:bg-primary/90 transition-colors border-2 border-gold"
           >
-            View Works
+            View Projects
           </a>
           <a 
             href="#contact" 
             className="px-8 py-3 bg-transparent text-primary font-medieval text-lg hover:bg-primary/10 transition-colors border-2 border-primary"
           >
-            Send Missive
+            Contact Me
           </a>
         </div>
         
