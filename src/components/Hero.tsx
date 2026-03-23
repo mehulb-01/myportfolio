@@ -1,6 +1,99 @@
 import { motion } from "framer-motion";
 import heroImage from "@/assets/hero-castle.jpg";
 
+const MedievalButton = ({ 
+  href, 
+  children, 
+  variant = "outline" 
+}: { 
+  href: string; 
+  children: React.ReactNode; 
+  variant?: "filled" | "outline"; 
+}) => {
+  const isFilled = variant === "filled";
+
+  return (
+    <motion.a
+      href={href}
+      className="relative group cursor-pointer block"
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.97 }}
+    >
+      {/* SVG shield/banner shape */}
+      <svg
+        className="absolute inset-0 w-full h-full"
+        viewBox="0 0 200 60"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        {/* Main shape - pointed banner ends */}
+        <motion.path
+          d={`M10 0 H190 L200 30 L190 60 H10 L0 30 Z`}
+          className={isFilled 
+            ? "fill-primary stroke-gold" 
+            : "fill-transparent stroke-primary"}
+          strokeWidth="2"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.2, ease: "easeInOut" }}
+        />
+        {/* Inner decorative border */}
+        <motion.path
+          d={`M16 5 H184 L193 30 L184 55 H16 L7 30 Z`}
+          className={isFilled
+            ? "fill-none stroke-gold/40"
+            : "fill-none stroke-primary/30"}
+          strokeWidth="1"
+          strokeDasharray="4 3"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.5, delay: 0.3 }}
+        />
+        {/* Corner ornaments */}
+        {[[20, 8], [180, 8], [20, 52], [180, 52]].map(([cx, cy], i) => (
+          <motion.circle
+            key={i}
+            cx={cx}
+            cy={cy}
+            r="2"
+            className="fill-gold"
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.8 + i * 0.15 }}
+          />
+        ))}
+      </svg>
+
+      {/* Hover glow effect */}
+      <motion.div
+        className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
+          isFilled ? "bg-gold/10" : "bg-primary/5"
+        }`}
+        style={{ clipPath: "polygon(5% 0%, 95% 0%, 100% 50%, 95% 100%, 5% 100%, 0% 50%)" }}
+      />
+
+      {/* Shimmer sweep on hover */}
+      <div
+        className="absolute inset-0 overflow-hidden"
+        style={{ clipPath: "polygon(5% 0%, 95% 0%, 100% 50%, 95% 100%, 5% 100%, 0% 50%)" }}
+      >
+        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-gold/15 to-transparent" />
+      </div>
+
+      {/* Text */}
+      <span className={`relative z-10 block px-10 py-3.5 font-medieval text-lg tracking-wider ${
+        isFilled ? "text-primary-foreground" : "text-primary"
+      }`}>
+        {/* Left fleuron */}
+        <span className="inline-block mr-2 opacity-60 group-hover:opacity-100 transition-opacity text-gold text-sm">❧</span>
+        {children}
+        {/* Right fleuron (mirrored) */}
+        <span className="inline-block ml-2 opacity-60 group-hover:opacity-100 transition-opacity text-gold text-sm scale-x-[-1]">❧</span>
+      </span>
+    </motion.a>
+  );
+};
+
 const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -47,25 +140,10 @@ const Hero = () => {
           Full-Stack Developer & Software Engineer
         </p>
         
-        <div className="flex gap-4 justify-center flex-wrap">
-          <a 
-            href="#about" 
-            className="px-8 py-3 bg-transparent text-primary font-medieval text-lg hover:bg-primary/10 transition-colors border-2 border-primary"
-          >
-            Check Portfolio
-          </a>
-          <a 
-            href="#projects" 
-            className="px-8 py-3 bg-primary text-primary-foreground font-medieval text-lg hover:bg-primary/90 transition-colors border-2 border-gold"
-          >
-            View Projects
-          </a>
-          <a 
-            href="#contact" 
-            className="px-8 py-3 bg-transparent text-primary font-medieval text-lg hover:bg-primary/10 transition-colors border-2 border-primary"
-          >
-            Contact Me
-          </a>
+        <div className="flex gap-6 justify-center flex-wrap items-center">
+          <MedievalButton href="#about">Check Portfolio</MedievalButton>
+          <MedievalButton href="#projects" variant="filled">View Projects</MedievalButton>
+          <MedievalButton href="#contact">Contact Me</MedievalButton>
         </div>
         
         <div className="inline-block mt-12">
