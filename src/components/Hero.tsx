@@ -127,130 +127,27 @@ const Hero = () => {
         />
       ))}
 
-      {/* Medieval Scroll Container */}
-      <div className="relative z-10 mx-4 max-w-3xl w-full animate-fade-in">
-        {/* Scroll SVG frame */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 400" preserveAspectRatio="none" fill="none">
-          {/* Parchment background */}
-          <rect x="20" y="30" width="560" height="340" rx="4" className="fill-parchment/85" />
-          
-          {/* Outer ornate border */}
-          <motion.rect
-            x="15" y="25" width="570" height="350" rx="6"
-            className="stroke-gold"
-            strokeWidth="2.5"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 2, ease: "easeInOut" }}
-          />
-          {/* Inner decorative border */}
-          <motion.rect
-            x="30" y="40" width="540" height="320" rx="3"
-            className="stroke-primary/30"
-            strokeWidth="1"
-            strokeDasharray="8 4 2 4"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 2.5, delay: 0.5 }}
-          />
-
-          {/* Top center crown/crest ornament */}
-          <motion.g initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
-            <rect x="260" y="16" width="80" height="20" rx="2" className="fill-parchment" />
-            <text x="300" y="32" textAnchor="middle" className="fill-gold font-medieval" fontSize="14">⚜ ✦ ⚜</text>
-          </motion.g>
-
-          {/* Corner flourishes - ornate L-shapes with circles */}
-          {[
-            { x: 25, y: 35, rotate: 0 },
-            { x: 575, y: 35, rotate: 90 },
-            { x: 575, y: 365, rotate: 180 },
-            { x: 25, y: 365, rotate: 270 },
-          ].map((corner, i) => (
-            <motion.g
-              key={i}
-              transform={`translate(${corner.x}, ${corner.y}) rotate(${corner.rotate})`}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.6 + i * 0.2 }}
-            >
-              <circle r="4" className="fill-gold" />
-              <line x1="6" y1="0" x2="30" y2="0" className="stroke-gold" strokeWidth="1.5" />
-              <line x1="0" y1="6" x2="0" y2="30" className="stroke-gold" strokeWidth="1.5" />
-              <circle cx="30" cy="0" r="2" className="fill-primary/50" />
-              <circle cx="0" cy="30" r="2" className="fill-primary/50" />
-            </motion.g>
-          ))}
-
-          {/* Side chain/link decorations */}
-          {[...Array(5)].map((_, i) => (
-            <motion.g key={`chain-${i}`} initial={{ opacity: 0 }} animate={{ opacity: 0.4 }} transition={{ delay: 1.2 + i * 0.1 }}>
-              <circle cx="22" cy={80 + i * 55} r="3" className="stroke-gold fill-none" strokeWidth="1" />
-              <circle cx="578" cy={80 + i * 55} r="3" className="stroke-gold fill-none" strokeWidth="1" />
-            </motion.g>
-          ))}
-
-          {/* Bottom center ornament */}
-          <motion.g initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}>
-            <rect x="240" y="360" width="120" height="16" rx="2" className="fill-parchment" />
-            <text x="300" y="373" textAnchor="middle" className="fill-gold/70" fontSize="11">— ✦ ❖ ✦ —</text>
-          </motion.g>
-        </svg>
-
-        {/* Content inside the scroll */}
-        <div className="relative text-center px-12 md:px-20 py-16">
-          {/* Illuminated initial letter drop cap effect */}
-          <motion.div
-            className="mb-4"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-          >
-            <span className="text-gold text-2xl tracking-[0.5em] font-serif uppercase text-xs">
-              ✧ Portfolio ✧
-            </span>
-          </motion.div>
-
-          <motion.h1
-            className="text-6xl md:text-8xl font-medieval text-primary mb-4 text-shadow-gold"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-          >
-            Mehul.
-          </motion.h1>
-
-          {/* Decorative divider */}
-          <motion.div
-            className="flex items-center justify-center gap-3 mb-5"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-          >
-            <div className="h-px w-16 bg-gradient-to-r from-transparent to-gold" />
-            <span className="text-gold text-lg">⚜</span>
-            <div className="h-px w-16 bg-gradient-to-l from-transparent to-gold" />
-          </motion.div>
-          
-          <motion.p
-            className="text-lg md:text-xl text-foreground/80 max-w-xl mx-auto mb-10 font-serif italic"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1 }}
-          >
-            Full-Stack Developer & Software Engineer
-          </motion.p>
-          
-          <motion.div
-            className="flex gap-6 justify-center flex-wrap items-center"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.2 }}
-          >
-            <MedievalButton href="#about">Check Portfolio</MedievalButton>
-            <MedievalButton href="#projects" variant="filled">View Projects</MedievalButton>
-            <MedievalButton href="#contact">Contact Me</MedievalButton>
-          </motion.div>
+      <div className="container relative z-10 text-center px-4 animate-fade-in">
+        <div className="inline-block mb-6">
+          <div className="w-24 h-1 bg-gold mx-auto mb-8" />
+        </div>
+        
+        <h1 className="text-6xl md:text-8xl font-medieval text-primary mb-6 text-shadow-gold">
+          Mehul.
+        </h1>
+        
+        <p className="text-xl md:text-2xl text-foreground/80 max-w-2xl mx-auto mb-8 font-serif">
+          Full-Stack Developer & Software Engineer
+        </p>
+        
+        <div className="flex gap-6 justify-center flex-wrap items-center">
+          <MedievalButton href="#about">Check Portfolio</MedievalButton>
+          <MedievalButton href="#projects" variant="filled">View Projects</MedievalButton>
+          <MedievalButton href="#contact">Contact Me</MedievalButton>
+        </div>
+        
+        <div className="inline-block mt-12">
+          <div className="w-24 h-1 bg-gold mx-auto" />
         </div>
       </div>
     </section>
