@@ -6,7 +6,7 @@ const Footer = () => {
           <div className="w-24 h-1 bg-gold mx-auto mb-4" />
           <p className="font-medieval text-2xl mb-2">Mehul.</p>
           <p className="text-sm opacity-80">
-            Built with modern web technologies © 2024
+            Built by Myself © 2024
           </p>
         </div>
         

@@ -25,7 +25,7 @@ const Contact = () => {
                 <Mail className="w-6 h-6 text-gold mt-1" />
                 <div>
                   <p className="font-medieval text-lg text-primary">Email</p>
-                  <p className="text-foreground/80">mehul@example.com</p>
+                  <p className="text-foreground/80">9xhackedx9@gmail.com</p>
                 </div>
               </div>
               
@@ -33,7 +33,7 @@ const Contact = () => {
                 <MapPin className="w-6 h-6 text-gold mt-1" />
                 <div>
                   <p className="font-medieval text-lg text-primary">Location</p>
-                  <p className="text-foreground/80">Available for Remote Work</p>
+                  <p className="text-foreground/80">Kolkata - Available for Remote Work</p>
                 </div>
               </div>
             </div>
