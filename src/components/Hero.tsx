@@ -33,6 +33,40 @@ const Hero = () => {
           }}
         />
       ))}
+
+      {/* Flying birds */}
+      {[...Array(5)].map((_, i) => (
+        <motion.svg
+          key={`bird-${i}`}
+          className="absolute z-[5] text-foreground/30"
+          width={18 + (i % 3) * 6}
+          height={12 + (i % 3) * 4}
+          viewBox="0 0 24 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          style={{
+            top: `${8 + i * 8}%`,
+          }}
+          initial={{ x: "-10vw" }}
+          animate={{
+            x: "110vw",
+            y: [0, -20 - i * 5, 10, -15, 0],
+          }}
+          transition={{
+            x: { duration: 14 + i * 4, repeat: Infinity, delay: i * 3, ease: "linear" },
+            y: { duration: 3 + i * 0.5, repeat: Infinity, ease: "easeInOut" },
+          }}
+        >
+          {/* Bird shape: two wing arcs */}
+          <motion.path
+            d="M2 10 Q7 2 12 8 Q17 2 22 10"
+            animate={{ d: ["M2 10 Q7 2 12 8 Q17 2 22 10", "M2 8 Q7 6 12 8 Q17 6 22 8", "M2 10 Q7 2 12 8 Q17 2 22 10"] }}
+            transition={{ duration: 0.6 + i * 0.1, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.svg>
+      ))}
       
       <div className="container relative z-10 text-center px-4 animate-fade-in">
         <div className="inline-block mb-6">
