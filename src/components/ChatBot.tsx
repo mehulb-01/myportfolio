@@ -141,7 +141,7 @@ const ChatBot = () => {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         className="w-14 h-14 bg-primary border-2 border-gold shadow-lg flex items-center justify-center text-2xl hover:bg-primary/90 transition-colors"
-        title="Open Codex Keeper"
+        title="AssistoBot"
       >
         {open ? (
           <span className="text-gold text-base font-medieval">✕</span>
