@@ -111,10 +111,10 @@ const StyledWrapper = styled.div`
 
 const Footer = () => {
   return (
-    <footer className="relative section-dark py-12 overflow-hidden">
+    <footer className="relative section-dark py-8 sm:py-12 overflow-hidden">
       <CyberPattern />
       <div className="container max-w-5xl mx-auto px-4">
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6">
           <StyledWrapper>
             <div className="flex items-center gap-2">
               <a href="https://www.linkedin.com/in/mehul-bhattacharji-5895b428b/" target="_blank" rel="noopener noreferrer">
@@ -140,7 +140,7 @@ const Footer = () => {
             </div>
           </StyledWrapper>
 
-          <div className="flex gap-8">
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-8">
             {["About", "Skills", "Projects", "Contact"].map((item) => (
               <a
                 key={item}

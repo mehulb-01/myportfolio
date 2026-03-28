@@ -23,17 +23,17 @@ const Hero = () => {
           transition={{ duration: 1, ease: "easeOut" }}
         >
 
-          <h1 className="text-7xl md:text-9xl font-light text-[#f5f5f5] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-light text-[#f5f5f5] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
             Mehul.
           </h1>
 
           <div className="elegant-divider mb-6" />
           <br></br>
-          <p className="text-base md:text-lg text-[#a0a0a0] max-w-md mx-auto mb-12 font-light tracking-wide">
+          <p className="text-sm sm:text-base md:text-lg text-[#a0a0a0] max-w-md mx-auto mb-12 font-light tracking-wide">
             CS Engineer
           </p>
 
-          <div className="flex gap-4 justify-center flex-wrap items-center">
+          <div className="flex gap-3 sm:gap-4 justify-center flex-wrap items-center">
             <ElegantButton href="#about" variant="dark">About</ElegantButton>
             <ElegantButton href="#projects" variant="dark">Projects</ElegantButton>
             <ElegantButton href="#contact" variant="dark">Contact</ElegantButton>

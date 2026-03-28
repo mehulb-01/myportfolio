@@ -102,25 +102,25 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="min-h-screen flex items-center px-4 section-light" ref={sectionRef}>
+    <section id="about" className="min-h-screen flex items-center px-4 sm:px-6 section-light" ref={sectionRef}>
       <div className="container max-w-3xl mx-auto">
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-12 sm:mb-16"
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7 }}
         >
-          <h2 className="text-5xl md:text-6xl font-light text-[#0a0a0a] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#0a0a0a] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
             About Me
           </h2>
           <div className="elegant-divider" />
         </motion.div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {paragraphs.map((text, idx) => (
             <motion.p
               key={idx}
-              className="text-base leading-8 text-[#555] font-light"
+              className="text-sm sm:text-base leading-7 sm:leading-8 text-[#555] font-light"
               initial={{ opacity: 0, y: 16 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.2 + idx * 0.15 }}

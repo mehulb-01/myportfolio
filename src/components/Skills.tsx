@@ -26,21 +26,21 @@ const skills = [
 
 const Skills = () => {
   return (
-    <section id="skills" className="relative min-h-screen flex items-center px-4 section-dark">
+    <section id="skills" className="relative min-h-screen flex items-center px-4 sm:px-6 section-dark">
       <CyberPattern />
       <div className="container relative z-10 max-w-5xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-6xl font-light text-[#f5f5f5] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+        <div className="text-center mb-12 sm:mb-16">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#f5f5f5] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
             Technical Skills
           </h2>
           <div className="elegant-divider" />
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {skills.map((skill, index) => (
-            <div key={index} className="p-8">
+            <div key={index} className="p-6 sm:p-8">
               <skill.icon className="w-8 h-8 text-gold mb-6" strokeWidth={1.5} />
-              <h3 className="text-xl font-light text-[#f5f5f5] mb-3" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+              <h3 className="text-lg sm:text-xl font-light text-[#f5f5f5] mb-3" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                 {skill.title}
               </h3>
               <p className="text-sm text-[#a0a0a0] leading-relaxed font-light">

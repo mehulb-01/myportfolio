@@ -6,34 +6,34 @@ import CyberPattern from "@/components/CyberPattern";
 
 const Contact = () => {
   return (
-    <section id="contact" className="relative min-h-screen flex items-center px-4 section-dark">
+    <section id="contact" className="relative min-h-screen flex items-center px-4 sm:px-6 section-dark">
       <CyberPattern />
       <div className="container relative z-10 max-w-5xl mx-auto">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 sm:mb-16">
           <p className="text-xs tracking-[0.3em] uppercase text-gold mb-4 font-light">Reach Out</p>
-          <h2 className="text-5xl md:text-6xl font-light text-[#f5f5f5] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#f5f5f5] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
             Get In Touch
           </h2>
           <div className="elegant-divider" />
         </div>
 
-        <div className="grid md:grid-cols-2 gap-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 lg:gap-16">
           <div>
-            <p className="text-sm text-[#a0a0a0] leading-8 font-light mb-10">
+            <p className="text-sm text-[#a0a0a0] leading-7 sm:leading-8 font-light mb-8 sm:mb-10">
               Open to discussing new projects, collaborations, and opportunities.
               Let's build something great together.
             </p>
 
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
+            <div className="space-y-4 sm:space-y-6">
+              <div className="flex items-center gap-3 sm:gap-4">
                 <Mail className="w-4 h-4 text-gold flex-shrink-0" strokeWidth={1.5} />
                 <div>
                   <p className="text-xs tracking-widest uppercase text-[#666] mb-1 font-light">Email</p>
-                  <p className="text-sm text-[#f5f5f5] font-light">9xhackedx9@gmail.com</p>
+                  <p className="text-sm text-[#f5f5f5] font-light break-all">9xhackedx9@gmail.com</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
                 <MapPin className="w-4 h-4 text-gold flex-shrink-0" strokeWidth={1.5} />
                 <div>
                   <p className="text-xs tracking-widest uppercase text-[#666] mb-1 font-light">Location</p>
@@ -43,7 +43,7 @@ const Contact = () => {
             </div>
           </div>
 
-          <form className="space-y-6">
+          <form className="space-y-4 sm:space-y-6">
             <div>
               <label className="block text-xs tracking-widest uppercase text-[#666] mb-2 font-light">
                 Name

@@ -92,6 +92,7 @@ const MusicPlayer = () => {
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
   const [hovered, setHovered] = useState(false);
+  const [showControls, setShowControls] = useState(false);
 
   const playTrack = (index: number) => {
     const audio = audioRef.current;
@@ -147,6 +148,8 @@ const MusicPlayer = () => {
   }, [volume, muted]);
 
   const toggleMute = () => setMuted((m) => !m);
+  
+  const toggleControls = () => setShowControls((s) => !s);
 
   return (
     <div
@@ -157,7 +160,7 @@ const MusicPlayer = () => {
       <audio ref={audioRef} />
 
       <AnimatePresence>
-        {hovered && (
+        {(hovered || showControls) && (
           <motion.div
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
@@ -183,7 +186,10 @@ const MusicPlayer = () => {
         )}
       </AnimatePresence>
 
-      <PlayerBtn onClick={toggleMute}>
+      <PlayerBtn 
+        onClick={toggleMute}
+        onTouchStart={toggleControls}
+      >
         <StyledWrapper>
           <label className="container">
             <input type="checkbox" checked={!muted && playing} onChange={toggleMute} />

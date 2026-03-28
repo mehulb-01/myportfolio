@@ -97,8 +97,8 @@ const ChatBot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="w-80 bg-primary border-2 border-gold shadow-2xl flex flex-col overflow-hidden"
-            style={{ maxHeight: "420px" }}
+            className="w-80 max-w-[calc(100vw-2rem)] bg-primary border-2 border-gold shadow-2xl flex flex-col overflow-hidden"
+            style={{ maxHeight: "min(420px, 60vh)" }}
           >
             {/* Header */}
             <div className="bg-primary border-b-2 border-gold px-4 py-3 flex items-center justify-between">
