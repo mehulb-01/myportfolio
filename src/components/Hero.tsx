@@ -1,11 +1,12 @@
 import { motion } from "framer-motion";
 import ElegantButton from "@/components/ElegantButton";
 import CyberPattern from "@/components/CyberPattern";
+import ScrollDownButton from "@/components/ScrollDownButton";
 import logo from "@/assets/logo.png";
 
 const Hero = () => {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden section-dark">
+    <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden section-dark">
       <CyberPattern />
 
       {/* Logo — top left, aligned with music button */}
@@ -40,6 +41,8 @@ const Hero = () => {
           </div>
         </motion.div>
       </div>
+      
+      <ScrollDownButton darkBackground={true} nextSectionId="about" currentSectionId="hero" />
     </section>
   );
 };

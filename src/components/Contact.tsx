@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import ElegantButton from "@/components/ElegantButton";
 import CyberPattern from "@/components/CyberPattern";
+import ScrollDownButton from "@/components/ScrollDownButton";
 
 const Contact = () => {
   return (
@@ -74,6 +75,8 @@ const Contact = () => {
           </form>
         </div>
       </div>
+      
+      <ScrollDownButton darkBackground={true} nextSectionId="footer" currentSectionId="contact" />
     </section>
   );
 };

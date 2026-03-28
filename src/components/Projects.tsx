@@ -21,6 +21,8 @@ const projects = [
   },
 ];
 
+import ScrollDownButton from "@/components/ScrollDownButton";
+
 const Projects = () => {
   return (
     <section id="projects" className="min-h-screen flex items-center px-4 sm:px-6 section-light">
@@ -53,6 +55,8 @@ const Projects = () => {
           ))}
         </div>
       </div>
+      
+      <ScrollDownButton darkBackground={false} nextSectionId="contact" currentSectionId="projects" />
     </section>
   );
 };

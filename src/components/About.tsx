@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import styled from "styled-components";
+import ScrollDownButton from "@/components/ScrollDownButton";
 
 const StyledWrapper = styled.div`
   display: inline;
@@ -130,6 +131,8 @@ const About = () => {
           ))}
         </div>
       </div>
+      
+      <ScrollDownButton darkBackground={false} nextSectionId="skills" currentSectionId="about" />
     </section>
   );
 };

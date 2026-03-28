@@ -111,7 +111,7 @@ const StyledWrapper = styled.div`
 
 const Footer = () => {
   return (
-    <footer className="relative section-dark py-8 sm:py-12 overflow-hidden">
+    <footer id="footer" className="relative section-dark py-8 sm:py-12 overflow-hidden">
       <CyberPattern />
       <div className="container max-w-5xl mx-auto px-4">
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-4 sm:gap-6">

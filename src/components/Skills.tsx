@@ -1,5 +1,6 @@
 import { Code2, ChartScatter, BrainCircuit, Workflow } from "lucide-react";
 import CyberPattern from "@/components/CyberPattern";
+import ScrollDownButton from "@/components/ScrollDownButton";
 
 const skills = [
   {
@@ -50,6 +51,8 @@ const Skills = () => {
           ))}
         </div>
       </div>
+      
+      <ScrollDownButton darkBackground={true} nextSectionId="projects" currentSectionId="skills" />
     </section>
   );
 };
