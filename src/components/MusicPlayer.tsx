@@ -28,7 +28,6 @@ const MusicPlayer = () => {
     if (startedRef.current) return;
     startedRef.current = true;
     playTrack(0);
-    // Remove listeners once started
     document.removeEventListener("click", startPlayback);
     document.removeEventListener("keydown", startPlayback);
     document.removeEventListener("touchstart", startPlayback);
