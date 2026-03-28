@@ -153,7 +153,7 @@ const MusicPlayer = () => {
 
   return (
     <div
-      className="hidden lg:flex fixed top-4 right-4 z-50 items-center gap-2"
+      className="hidden xl:flex fixed top-4 right-4 z-50 items-center gap-2"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
