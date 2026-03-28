@@ -7,35 +7,71 @@ const PLAYLIST = [lovelook, heartofmine];
 
 const MusicPlayer = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [trackIndex, setTrackIndex] = useState(0);
+  const trackIndexRef = useRef(0);
+  const startedRef = useRef(false);
   const [muted, setMuted] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
   const [hovered, setHovered] = useState(false);
 
-  // Autoplay on mount
+  const playTrack = (index: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    trackIndexRef.current = index;
+    audio.src = PLAYLIST[index];
+    audio.volume = volume;
+    audio.load();
+    audio.play().then(() => setPlaying(true)).catch(() => {});
+  };
+
+  const startPlayback = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    playTrack(0);
+    // Remove listeners once started
+    document.removeEventListener("click", startPlayback);
+    document.removeEventListener("keydown", startPlayback);
+    document.removeEventListener("touchstart", startPlayback);
+  };
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+
+    const handleEnded = () => {
+      const next = (trackIndexRef.current + 1) % PLAYLIST.length;
+      playTrack(next);
+    };
+
+    audio.addEventListener("ended", handleEnded);
+
+    // Try autoplay immediately
     audio.src = PLAYLIST[0];
     audio.volume = volume;
-    audio.play().catch(() => {});
+    audio.load();
+    audio.play()
+      .then(() => {
+        startedRef.current = true;
+        setPlaying(true);
+      })
+      .catch(() => {
+        // Autoplay blocked — wait for first interaction
+        document.addEventListener("click", startPlayback);
+        document.addEventListener("keydown", startPlayback);
+        document.addEventListener("touchstart", startPlayback);
+      });
+
+    return () => {
+      audio.removeEventListener("ended", handleEnded);
+      document.removeEventListener("click", startPlayback);
+      document.removeEventListener("keydown", startPlayback);
+      document.removeEventListener("touchstart", startPlayback);
+    };
   }, []);
 
-  // Load and play next track when trackIndex changes
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.src = PLAYLIST[trackIndex];
-    audio.volume = muted ? 0 : volume;
-    audio.play().catch(() => {});
-  }, [trackIndex]);
-
-  // Sync volume/mute
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;
   }, [volume, muted]);
-
-  const handleEnded = () => setTrackIndex((i) => (i + 1) % PLAYLIST.length);
 
   const toggleMute = () => setMuted((m) => !m);
 
@@ -45,9 +81,8 @@ const MusicPlayer = () => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <audio ref={audioRef} onEnded={handleEnded} />
+      <audio ref={audioRef} />
 
-      {/* Volume slider — appears on hover */}
       <AnimatePresence>
         {hovered && (
           <motion.div
@@ -75,7 +110,6 @@ const MusicPlayer = () => {
         )}
       </AnimatePresence>
 
-      {/* Icon button */}
       <motion.button
         onClick={toggleMute}
         whileHover={{ scale: 1.1 }}
@@ -83,8 +117,8 @@ const MusicPlayer = () => {
         className="w-10 h-10 bg-primary border-2 border-gold flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors"
         title={muted ? "Unmute" : "Mute"}
       >
-        {muted ? (
-          <span className="text-primary-foreground/40 text-base">♪</span>
+        {muted || !playing ? (
+          <span className={`text-base ${!playing ? "text-gold/50" : "text-primary-foreground/40"}`}>♪</span>
         ) : (
           <motion.span
             className="text-gold text-base"
