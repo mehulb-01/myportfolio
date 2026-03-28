@@ -3,23 +3,23 @@ import { Scroll, Hammer, Shield, Swords } from "lucide-react";
 const skills = [
   {
     icon: Scroll,
-    title: "Frontend Development",
-    description: "React, TypeScript, Next.js, and modern UI frameworks",
+    title: "Python",
+    description: "NumPy, Pandas, Flask, Django, scripting, and algorithm design",
   },
   {
     icon: Hammer,
-    title: "Backend Engineering",
-    description: "Node.js, Python, REST APIs, and microservices architecture",
+    title: "Data Science & Wrangling",
+    description: "EDA, feature engineering, data pipelines, visualization with Matplotlib & Seaborn",
   },
   {
     icon: Shield,
-    title: "Cloud & DevOps",
-    description: "AWS, Docker, CI/CD pipelines, and infrastructure as code",
+    title: "AI Tools Expertise",
+    description: "LLM prompt engineering, TensorFlow, PyTorch, Scikit-learn, and model fine-tuning",
   },
   {
     icon: Swords,
-    title: "Database Design",
-    description: "SQL, NoSQL, optimization, and data modeling",
+    title: "Automation",
+    description: "Selenium, web scraping, cron jobs, workflow orchestration, and CI/CD scripting",
   },
 ];
 
