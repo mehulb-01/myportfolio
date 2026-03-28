@@ -1,23 +1,23 @@
-import { Scroll, Hammer, Shield, Swords } from "lucide-react";
+import { Code2, ChartScatter, BrainCircuit, Workflow } from "lucide-react";
 
 const skills = [
   {
-    icon: Scroll,
+    icon: Code2,
     title: "Python",
     description: "NumPy, Pandas, Flask, Django, scripting, and algorithm design",
   },
   {
-    icon: Hammer,
+    icon: ChartScatter,
     title: "Data Science & Wrangling",
     description: "EDA, feature engineering, data pipelines, visualization with Matplotlib & Seaborn",
   },
   {
-    icon: Shield,
+    icon: BrainCircuit,
     title: "AI Tools Expertise",
     description: "LLM prompt engineering, TensorFlow, PyTorch, Scikit-learn, and model fine-tuning",
   },
   {
-    icon: Swords,
+    icon: Workflow,
     title: "Automation",
     description: "Selenium, web scraping, cron jobs, workflow orchestration, and CI/CD scripting",
   },
