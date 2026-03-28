@@ -1,5 +1,31 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import styled from "styled-components";
+import playIcon from "@/assets/play.png";
+
+const StyledChatBtn = styled.button`
+  width: 46px;
+  height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background-color: #0a0a0a;
+  background-image: linear-gradient(147deg, #1a1a1a, #b8860b, #1a1a1a);
+  cursor: pointer;
+  padding-top: 3px;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.4);
+  position: relative;
+  background-size: 300%;
+  background-position: left;
+  transition-duration: 1s;
+
+  &:hover {
+    background-position: right;
+    transition-duration: 1s;
+  }
+`;
 
 type Message = { from: "user" | "bot"; text: string };
 
@@ -136,19 +162,18 @@ const ChatBot = () => {
       </AnimatePresence>
 
       {/* Floating Bubble Button */}
-      <motion.button
-        onClick={() => setOpen((v) => !v)}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 bg-primary border-2 border-gold shadow-lg flex items-center justify-center text-2xl hover:bg-primary/90 transition-colors"
-        title="AssistoBot"
-      >
+      <StyledChatBtn onClick={() => setOpen((v) => !v)}>
         {open ? (
-          <span className="text-gold text-base font-medieval">✕</span>
+          <span style={{ color: "#ffffff", fontSize: "18px", fontWeight: 300, display: "flex", alignItems: "center", justifyContent: "center", transform: "translateX(0.5px) translateY(-1px)" }}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </span>
         ) : (
-          <span>⚜️</span>
+          <img src={playIcon} alt="chat" style={{ width: "calc(1.6em + 8px)", height: "calc(1.6em + 8px)", objectFit: "contain", transform: "translateY(-3.5px) translateX(0.5px)" }} />
         )}
-      </motion.button>
+      </StyledChatBtn>
     </div>
   );
 };

@@ -1,110 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    --background: 42 35% 88%;
-    --foreground: 30 25% 15%;
+    --background: 220 20% 97%;
+    --foreground: 220 15% 15%;
 
-    --card: 38 45% 92%;
-    --card-foreground: 30 25% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 15% 15%;
 
-    --popover: 38 45% 92%;
-    --popover-foreground: 30 25% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 15% 15%;
 
-    --primary: 0 45% 28%;
-    --primary-foreground: 42 60% 95%;
+    --primary: 220 15% 15%;
+    --primary-foreground: 40 30% 96%;
 
-    --secondary: 30 20% 60%;
-    --secondary-foreground: 30 25% 15%;
+    --secondary: 220 10% 92%;
+    --secondary-foreground: 220 15% 15%;
 
-    --muted: 35 25% 75%;
-    --muted-foreground: 30 15% 40%;
+    --muted: 220 10% 94%;
+    --muted-foreground: 220 10% 50%;
 
-    --accent: 45 85% 50%;
-    --accent-foreground: 30 25% 15%;
+    --accent: 38 60% 55%;
+    --accent-foreground: 220 15% 15%;
 
     --destructive: 0 65% 45%;
-    --destructive-foreground: 42 60% 95%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 35 20% 65%;
-    --input: 35 20% 65%;
-    --ring: 0 45% 28%;
+    --border: 220 10% 88%;
+    --input: 220 10% 88%;
+    --ring: 38 60% 55%;
 
-    --radius: 0.25rem;
-    
-    --parchment: 42 35% 88%;
-    --parchment-dark: 38 30% 80%;
-    --burgundy: 0 45% 28%;
-    --gold: 45 85% 50%;
-    --stone: 30 10% 45%;
-    --stone-dark: 30 10% 30%;
+    --radius: 0rem;
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --gold: 38 60% 55%;
+    --gold-muted: 38 40% 70%;
   }
 
   .dark {
-    --background: 30 15% 12%;
-    --foreground: 42 60% 95%;
+    --background: 222 20% 10%;
+    --foreground: 40 20% 92%;
 
-    --card: 30 20% 18%;
-    --card-foreground: 42 60% 95%;
+    --card: 222 18% 13%;
+    --card-foreground: 40 20% 92%;
 
-    --popover: 30 20% 18%;
-    --popover-foreground: 42 60% 95%;
+    --popover: 222 18% 13%;
+    --popover-foreground: 40 20% 92%;
 
-    --primary: 0 55% 35%;
-    --primary-foreground: 42 60% 95%;
+    --primary: 40 20% 92%;
+    --primary-foreground: 222 20% 10%;
 
-    --secondary: 30 15% 25%;
-    --secondary-foreground: 42 60% 95%;
+    --secondary: 222 15% 18%;
+    --secondary-foreground: 40 20% 92%;
 
-    --muted: 30 15% 25%;
-    --muted-foreground: 35 20% 65%;
+    --muted: 222 15% 18%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 45 75% 45%;
-    --accent-foreground: 30 15% 12%;
+    --accent: 38 55% 52%;
+    --accent-foreground: 222 20% 10%;
 
     --destructive: 0 65% 45%;
-    --destructive-foreground: 42 60% 95%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 30 15% 25%;
-    --input: 30 15% 25%;
-    --ring: 45 75% 45%;
-    
-    --parchment: 30 15% 12%;
-    --parchment-dark: 30 15% 8%;
-    --burgundy: 0 55% 35%;
-    --gold: 45 75% 45%;
-    --stone: 30 10% 35%;
-    --stone-dark: 30 10% 20%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 222 15% 20%;
+    --input: 222 15% 20%;
+    --ring: 38 55% 52%;
+
+    --gold: 38 55% 52%;
+    --gold-muted: 38 35% 40%;
   }
 }
 
@@ -113,32 +79,86 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-background text-foreground;
-    font-family: 'Cinzel', serif;
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.01em;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'MedievalSharp', serif;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    letter-spacing: 0.02em;
   }
 }
 
 @layer utilities {
-  .ornate-border {
-    border-image: repeating-linear-gradient(
-      45deg,
-      hsl(var(--gold)),
-      hsl(var(--gold)) 10px,
-      hsl(var(--burgundy)) 10px,
-      hsl(var(--burgundy)) 20px
-    ) 1;
+  .text-gold {
+    color: hsl(var(--gold));
   }
-  
+
+  .bg-gold {
+    background-color: hsl(var(--gold));
+  }
+
+  .border-gold {
+    border-color: hsl(var(--gold));
+  }
+
+  .elegant-divider {
+    width: 40px;
+    height: 1px;
+    background: hsl(var(--gold));
+    margin: 0 auto;
+  }
+
+  .section-dark {
+    background-color: #0a0a0a;
+    color: #f5f5f5;
+  }
+
+  .section-dark .text-foreground { color: #f5f5f5; }
+  .section-dark .text-muted-foreground { color: #a0a0a0; }
+  .section-dark .border-border { border-color: #222; }
+  .section-dark input, .section-dark textarea {
+    color: #f5f5f5;
+    border-color: #333;
+  }
+  .section-dark input::placeholder, .section-dark textarea::placeholder {
+    color: #555;
+  }
+
+  .section-light {
+    background-color: #f5f5f5;
+    color: #0a0a0a;
+  }
+
+  .section-light .text-foreground { color: #0a0a0a; }
+  .section-light .text-muted-foreground { color: #555; }
+  .section-light .border-border { border-color: #ddd; }
+  .section-light input, .section-light textarea {
+    color: #0a0a0a;
+    border-color: #ccc;
+  }
+  .section-light input::placeholder, .section-light textarea::placeholder {
+    color: #aaa;
+  }
+
   .text-shadow-gold {
-    text-shadow: 2px 2px 4px hsl(var(--gold) / 0.3);
+    text-shadow: none;
   }
-  
+
   .medieval-gradient {
-    background: linear-gradient(135deg, hsl(var(--parchment)) 0%, hsl(var(--parchment-dark)) 100%);
+    background: hsl(var(--muted));
+  }
+
+  .font-medieval {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
   }
 }

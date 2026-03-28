@@ -1,4 +1,5 @@
 import { Code2, ChartScatter, BrainCircuit, Workflow } from "lucide-react";
+import CyberPattern from "@/components/CyberPattern";
 
 const skills = [
   {
@@ -8,12 +9,12 @@ const skills = [
   },
   {
     icon: ChartScatter,
-    title: "Data Science & Wrangling",
+    title: "Data Science",
     description: "EDA, feature engineering, data pipelines, visualization with Matplotlib & Seaborn",
   },
   {
     icon: BrainCircuit,
-    title: "AI Tools Expertise",
+    title: "AI & ML",
     description: "LLM prompt engineering, TensorFlow, PyTorch, Scikit-learn, and model fine-tuning",
   },
   {
@@ -25,29 +26,24 @@ const skills = [
 
 const Skills = () => {
   return (
-    <section id="skills" className="py-20 px-4 bg-background">
-      <div className="container max-w-6xl mx-auto">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-5xl md:text-6xl font-medieval text-primary mb-4 text-shadow-gold">
+    <section id="skills" className="relative min-h-screen flex items-center px-4 section-dark">
+      <CyberPattern />
+      <div className="container relative z-10 max-w-5xl mx-auto">
+        <div className="text-center mb-16">
+          <h2 className="text-5xl md:text-6xl font-light text-[#f5f5f5] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
             Technical Skills
           </h2>
-          <div className="w-32 h-1 bg-gold mx-auto" />
+          <div className="elegant-divider" />
         </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
           {skills.map((skill, index) => (
-            <div
-              key={index}
-              className="bg-card border-2 border-primary p-6 hover:border-gold transition-all duration-300 hover:shadow-xl animate-fade-in group"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <div className="flex justify-center mb-4">
-                <skill.icon className="w-16 h-16 text-primary group-hover:text-gold transition-colors" />
-              </div>
-              <h3 className="text-2xl font-medieval text-primary mb-3 text-center">
+            <div key={index} className="p-8">
+              <skill.icon className="w-8 h-8 text-gold mb-6" strokeWidth={1.5} />
+              <h3 className="text-xl font-light text-[#f5f5f5] mb-3" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                 {skill.title}
               </h3>
-              <p className="text-foreground/80 text-center leading-relaxed">
+              <p className="text-sm text-[#a0a0a0] leading-relaxed font-light">
                 {skill.description}
               </p>
             </div>

@@ -1,5 +1,3 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
 const projects = [
   {
     title: "E-Commerce Platform",
@@ -25,39 +23,33 @@ const projects = [
 
 const Projects = () => {
   return (
-    <section id="projects" className="py-20 px-4 medieval-gradient">
-      <div className="container max-w-6xl mx-auto">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-5xl md:text-6xl font-medieval text-primary mb-4 text-shadow-gold">
+    <section id="projects" className="min-h-screen flex items-center px-4 section-light">
+      <div className="container max-w-5xl mx-auto">
+        <div className="text-center mb-16">
+          <p className="text-xs tracking-[0.3em] uppercase text-gold mb-4 font-light">Work</p>
+          <h2 className="text-5xl md:text-6xl font-light text-[#0a0a0a] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
             Featured Projects
           </h2>
-          <div className="w-32 h-1 bg-gold mx-auto" />
+          <div className="elegant-divider" />
         </div>
-        
-        <div className="grid md:grid-cols-2 gap-8">
+
+        <div className="grid md:grid-cols-2 gap-px bg-[#ddd]">
           {projects.map((project, index) => (
-            <Card 
+            <div
               key={index}
-              className="border-4 border-primary hover:border-gold transition-all duration-300 hover:shadow-2xl animate-fade-in bg-card"
-              style={{ animationDelay: `${index * 100}ms` }}
+              className="bg-[#f5f5f5] p-10 group hover:bg-white transition-colors duration-300"
             >
-              <CardHeader>
-                <div className="flex justify-between items-start mb-2">
-                  <CardTitle className="text-3xl font-medieval text-primary">
-                    {project.title}
-                  </CardTitle>
-                  <span className="text-sm font-medieval text-gold">
-                    {project.year}
-                  </span>
-                </div>
-                <div className="w-16 h-0.5 bg-gold" />
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-lg text-foreground/80 leading-relaxed">
-                  {project.description}
-                </CardDescription>
-              </CardContent>
-            </Card>
+              <div className="flex justify-between items-start mb-4">
+                <span className="text-xs tracking-widest text-gold font-light">{project.year}</span>
+              </div>
+              <h3 className="text-2xl font-light text-[#0a0a0a] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+                {project.title}
+              </h3>
+              <div className="w-8 h-px bg-gold mb-4 group-hover:w-16 transition-all duration-300" />
+              <p className="text-sm text-[#555] leading-relaxed font-light">
+                {project.description}
+              </p>
+            </div>
           ))}
         </div>
       </div>

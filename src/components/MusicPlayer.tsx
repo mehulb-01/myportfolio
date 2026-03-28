@@ -1,9 +1,88 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import styled from "styled-components";
 import lovelook from "@/assets/lovelook.mp3";
 import heartofmine from "@/assets/heartofmine.mp3";
 
 const PLAYLIST = [lovelook, heartofmine];
+
+const StyledWrapper = styled.div`
+  .container {
+    --color: #ffffff;
+    --size: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    font-size: var(--size);
+    user-select: none;
+    fill: var(--color);
+  }
+
+  .container .play {
+    position: absolute;
+    animation: keyframes-fill 0.5s;
+  }
+
+  .container .pause {
+    position: absolute;
+    display: none;
+    animation: keyframes-fill 0.5s;
+  }
+
+  .container input:checked ~ .play {
+    display: none;
+  }
+
+  .container input:checked ~ .pause {
+    display: block;
+  }
+
+  .container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  @keyframes keyframes-fill {
+    0% {
+      transform: translateX(0.8px) rotate(-180deg) scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: translateX(0.8px) rotate(-10deg) scale(1.2);
+    }
+    100% {
+      transform: translateX(0.8px);
+    }
+  }
+`;
+
+const PlayerBtn = styled.button`
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background-color: #0a0a0a;
+  background-image: linear-gradient(147deg, #1a1a1a, #b8860b, #1a1a1a);
+  cursor: pointer;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.4);
+  position: relative;
+  background-size: 300%;
+  background-position: left;
+  transition-duration: 1s;
+
+  &:hover {
+    background-position: right;
+    transition-duration: 1s;
+  }
+`;
 
 const MusicPlayer = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -44,17 +123,12 @@ const MusicPlayer = () => {
 
     audio.addEventListener("ended", handleEnded);
 
-    // Try autoplay immediately
     audio.src = PLAYLIST[0];
     audio.volume = volume;
     audio.load();
     audio.play()
-      .then(() => {
-        startedRef.current = true;
-        setPlaying(true);
-      })
+      .then(() => { startedRef.current = true; setPlaying(true); })
       .catch(() => {
-        // Autoplay blocked — wait for first interaction
         document.addEventListener("click", startPlayback);
         document.addEventListener("keydown", startPlayback);
         document.addEventListener("touchstart", startPlayback);
@@ -109,25 +183,19 @@ const MusicPlayer = () => {
         )}
       </AnimatePresence>
 
-      <motion.button
-        onClick={toggleMute}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-10 h-10 bg-primary border-2 border-gold flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors"
-        title={muted ? "Unmute" : "Mute"}
-      >
-        {muted || !playing ? (
-          <span className={`text-base ${!playing ? "text-gold/50" : "text-primary-foreground/40"}`}>♪</span>
-        ) : (
-          <motion.span
-            className="text-gold text-base"
-            animate={{ scale: [1, 1.2, 1] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          >
-            ♫
-          </motion.span>
-        )}
-      </motion.button>
+      <PlayerBtn onClick={toggleMute}>
+        <StyledWrapper>
+          <label className="container">
+            <input type="checkbox" checked={!muted && playing} onChange={toggleMute} />
+            <svg viewBox="0 0 384 512" height="1em" xmlns="http://www.w3.org/2000/svg" className="play">
+              <path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z" />
+            </svg>
+            <svg viewBox="0 0 320 512" height="1em" xmlns="http://www.w3.org/2000/svg" className="pause">
+              <path d="M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H80c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H48zm192 0c-26.5 0-48 21.5-48 48V400c0 26.5 21.5 48 48 48h32c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H240z" />
+            </svg>
+          </label>
+        </StyledWrapper>
+      </PlayerBtn>
     </div>
   );
 };
