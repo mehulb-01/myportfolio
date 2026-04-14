@@ -1,23 +1,31 @@
 const projects = [
   {
-    title: "E-Commerce Platform",
-    description: "Full-stack marketplace with payment integration, real-time inventory management, and microservices architecture.",
-    year: "2023",
+    title: "OsteoGuard-AI",
+    description: "An intelligent clinical support system for bone health diagnostics using ResNet50 deep learning model to classify radiographic images into Normal, Osteopenia, and Osteoporosis categories.",
+    year: "2026",
+    githubUrl: "https://github.com/mehulb-01/finyp",
+    status: "available"
   },
   {
-    title: "Analytics Dashboard",
-    description: "Data visualization platform with WebSocket connections, Redis caching, and GraphQL API.",
-    year: "2023",
+    title: "Coming Soon",
+    description: "",
+    year: "",
+    githubUrl: "",
+    status: "coming-soon"
   },
   {
-    title: "API Gateway Service",
-    description: "Scalable REST API with JWT authentication, rate limiting, and comprehensive documentation.",
-    year: "2022",
+    title: "Coming Soon",
+    description: "",
+    year: "",
+    githubUrl: "",
+    status: "coming-soon"
   },
   {
-    title: "DevOps Pipeline",
-    description: "CI/CD infrastructure with automated testing, containerization, and zero-downtime deployments.",
-    year: "2022",
+    title: "Coming Soon",
+    description: "",
+    year: "",
+    githubUrl: "",
+    status: "coming-soon"
   },
 ];
 
@@ -39,15 +47,29 @@ const Projects = () => {
           {projects.map((project, index) => (
             <div
               key={index}
-              className="bg-[#f5f5f5] p-6 sm:p-8 lg:p-10 group hover:bg-white transition-colors duration-300"
+              className={`bg-[#f5f5f5] p-6 sm:p-8 lg:p-10 transition-colors duration-300 ${
+                project.status === 'available' 
+                  ? 'group hover:bg-white cursor-pointer' 
+                  : 'cursor-not-allowed opacity-75'
+              }`}
+              onClick={() => {
+                if (project.status === 'available' && project.githubUrl) {
+                  window.open(project.githubUrl, '_blank');
+                }
+              }}
             >
               <div className="flex justify-between items-start mb-4">
                 <span className="text-xs tracking-widest text-gold font-light">{project.year}</span>
+                {project.status === 'coming-soon' && (
+                  <span className="text-xs tracking-widest text-[#888] font-light">Coming Soon</span>
+                )}
               </div>
               <h3 className="text-xl sm:text-2xl font-light text-[#0a0a0a] mb-4" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                 {project.title}
               </h3>
-              <div className="w-8 h-px bg-gold mb-4 group-hover:w-16 transition-all duration-300" />
+              <div className={`w-8 h-px mb-4 transition-all duration-300 ${
+                project.status === 'available' ? 'bg-gold group-hover:w-16' : 'bg-[#999]'
+              }`} />
               <p className="text-sm text-[#555] leading-relaxed font-light">
                 {project.description}
               </p>
