@@ -1,340 +1,362 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import CyberPattern from '@/components/CyberPattern';
-import ElegantButton from '@/components/ElegantButton';
+import React, { useState, useEffect, useRef, KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { messageStorage, Message } from '@/utils/messageStorage';
 
-const MessagesTab: React.FC<{ showNotification: (message: string) => void }> = ({ showNotification }) => {
-  const [messages, setMessages] = useState<Message[]>([]);
+type LineType = 'system' | 'user' | 'output' | 'error' | 'success' | 'header';
 
-  useEffect(() => {
-    setMessages(messageStorage.getMessages());
-  }, []);
+interface TerminalLine {
+  id: number;
+  type: LineType;
+  content: React.ReactNode;
+}
 
-  const refreshMessages = () => {
-    setMessages(messageStorage.getMessages());
-  };
+const PROMPT = 'mehul@portfolio:~$';
 
-  const handleMarkAsRead = (id: string) => {
-    messageStorage.markAsRead(id);
-    refreshMessages();
-    showNotification('Message marked as read');
-  };
-
-  const handleDelete = (id: string) => {
-    messageStorage.deleteMessage(id);
-    refreshMessages();
-    showNotification('Message deleted');
-  };
-
-  const handleMarkAllAsRead = () => {
-    messageStorage.markAllAsRead();
-    refreshMessages();
-    showNotification('All messages marked as read');
-  };
-
-  const handleExport = () => {
-    const data = messageStorage.exportMessages();
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'messages.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showNotification('Messages exported');
-  };
-
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date);
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h3 className="text-2xl font-light text-[#f5f5f5] mb-6">Contact Messages</h3>
-        <div className="flex gap-2">
-          <ElegantButton 
-            variant="dark" 
-            onClick={handleMarkAllAsRead}
-            disabled={messages.filter(m => !m.read).length === 0}
-          >
-            Mark All Read
-          </ElegantButton>
-          <ElegantButton variant="dark" onClick={handleExport}>
-            Export
-          </ElegantButton>
-        </div>
-      </div>
-
-      <div className="bg-[#1a1a1a] p-4 rounded-lg border border-[#333]">
-        <div className="flex justify-between items-center mb-4">
-          <span className="text-gold text-lg">
-            {messages.length} Total Messages
-          </span>
-          <span className="text-sm text-[#a0a0a0]">
-            {messages.filter(m => !m.read).length} Unread
-          </span>
-        </div>
-      </div>
-
-      {messages.length === 0 ? (
-        <div className="bg-[#1a1a1a] p-12 rounded-lg border border-[#333] text-center">
-          <p className="text-[#a0a0a0] text-lg">No messages yet</p>
-          <p className="text-[#666] text-sm mt-2">Contact form submissions will appear here</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {messages.map((message) => (
-            <motion.div
-              key={message.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`bg-[#1a1a1a] p-6 rounded-lg border ${
-                message.read ? 'border-[#333]' : 'border-gold'
-              }`}
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h4 className="text-lg font-light text-[#f5f5f5]">
-                      {message.name}
-                    </h4>
-                    {!message.read && (
-                      <span className="px-2 py-1 bg-gold text-[#0a0a0a] text-xs rounded">
-                        New
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-[#666]">
-                    {formatDate(message.timestamp)}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {!message.read && (
-                    <button
-                      onClick={() => handleMarkAsRead(message.id)}
-                      className="text-xs px-3 py-1 border border-[#444] text-[#a0a0a0] hover:border-gold hover:text-gold transition-colors"
-                    >
-                      Mark Read
-                    </button>
-                  )}
-                  <button
-                    onClick={() => handleDelete(message.id)}
-                    className="text-xs px-3 py-1 border border-[#444] text-[#a0a0a0] hover:border-red-500 hover:text-red-500 transition-colors"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-              <div className="border-t border-[#333] pt-4">
-                <p className="text-[#f5f5f5] leading-relaxed whitespace-pre-wrap">
-                  {message.message}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
+const HELP_TEXT = [
+  '',
+  'AVAILABLE COMMANDS',
+  '──────────────────',
+  '  help              → show this menu',
+  '  show overview     → system overview & stats',
+  '  access messages   → view contact messages',
+  '  check analytics   → traffic & analytics',
+  '  list projects     → project management',
+  '  open settings     → ghost entry settings',
+  '  mark all read     → mark all messages as read',
+  '  export messages   → download messages.json',
+  '  clear             → clear the terminal',
+  '  exit              → return to portfolio',
+  '',
+  'Tip: use ↑ / ↓ to navigate command history.',
+  '',
+];
 
 const Admin = () => {
-  const [activeTab, setActiveTab] = useState('overview');
-  const [notification, setNotification] = useState('');
+  const navigate = useNavigate();
+  const [lines, setLines] = useState<TerminalLine[]>([]);
+  const [input, setInput] = useState('');
+  const [history, setHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lineId = useRef(0);
 
-  const showNotification = (message: string) => {
-    setNotification(message);
-    setTimeout(() => setNotification(''), 3000);
+  const addLines = (newLines: { type: LineType; content: React.ReactNode }[]) => {
+    setLines(prev => [
+      ...prev,
+      ...newLines.map(l => ({ ...l, id: ++lineId.current })),
+    ]);
   };
 
-  const tabs = [
-    { id: 'overview', label: 'Overview', icon: 'dashboard' },
-    { id: 'messages', label: 'Messages', icon: 'mail' },
-    { id: 'analytics', label: 'Analytics', icon: 'chart' },
-    { id: 'projects', label: 'Projects', icon: 'folder' },
-    { id: 'settings', label: 'Settings', icon: 'settings' }
-  ];
+  const addText = (type: LineType, text: string | string[]) => {
+    const arr = Array.isArray(text) ? text : [text];
+    addLines(arr.map(t => ({ type, content: t })));
+  };
 
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'messages':
-        return <MessagesTab showNotification={showNotification} />;
+  // Boot sequence
+  useEffect(() => {
+    const boot = [
+      { type: 'system' as LineType, content: 'MEHUL//ADMIN-TERMINAL v2.4.1' },
+      { type: 'system' as LineType, content: 'Initializing secure session...' },
+      { type: 'success' as LineType, content: '[OK] Authentication verified' },
+      { type: 'success' as LineType, content: '[OK] Encryption layer active' },
+      { type: 'success' as LineType, content: '[OK] Ghost protocol engaged' },
+      { type: 'system' as LineType, content: '' },
+      { type: 'header' as LineType, content: 'Welcome back, Mehul.' },
+      { type: 'system' as LineType, content: 'Type "help" to list available commands.' },
+      { type: 'system' as LineType, content: '' },
+    ];
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= boot.length) {
+        clearInterval(interval);
+        return;
+      }
+      addLines([boot[i]]);
+      i++;
+    }, 110);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Auto-scroll
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [lines]);
+
+  // Keep focus on input
+  useEffect(() => {
+    const focus = () => inputRef.current?.focus();
+    focus();
+    window.addEventListener('click', focus);
+    return () => window.removeEventListener('click', focus);
+  }, []);
+
+  const formatDate = (date: Date) =>
+    new Intl.DateTimeFormat('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    }).format(date);
+
+  const renderMessages = () => {
+    const messages = messageStorage.getMessages();
+    if (messages.length === 0) {
+      addText('output', ['', '> No messages found.', '> Inbox is empty.', '']);
+      return;
+    }
+    const unread = messages.filter(m => !m.read).length;
+    const out: { type: LineType; content: React.ReactNode }[] = [
+      { type: 'output', content: '' },
+      { type: 'header', content: `┌─ INBOX ─────────────────────────────────────────┐` },
+      { type: 'output', content: `│ Total: ${messages.length}  |  Unread: ${unread}` },
+      { type: 'header', content: `└─────────────────────────────────────────────────┘` },
+      { type: 'output', content: '' },
+    ];
+    messages.forEach((m, idx) => {
+      out.push({
+        type: 'output',
+        content: (
+          <div className="my-2">
+            <div className="text-gold">
+              [{String(idx + 1).padStart(2, '0')}] {m.name} {!m.read && <span className="text-primary">●NEW</span>}
+            </div>
+            <div className="text-muted-foreground text-xs">    {formatDate(m.timestamp)}</div>
+            <div className="text-foreground/80 mt-1 pl-4 border-l border-gold/30 whitespace-pre-wrap">
+              {m.message}
+            </div>
+          </div>
+        ),
+      });
+    });
+    out.push({ type: 'output', content: '' });
+    addLines(out);
+  };
+
+  const renderOverview = () => {
+    addLines([
+      { type: 'output', content: '' },
+      { type: 'header', content: '┌─ SYSTEM OVERVIEW ───────────────────────────────┐' },
+      { type: 'output', content: '│ visitors_total ........ 1,234  (+12% MoM)' },
+      { type: 'output', content: '│ projects_active ....... 4      (1 in dev)' },
+      { type: 'output', content: '│ uptime_30d ............ 99.9%' },
+      { type: 'output', content: `│ messages_unread ....... ${messageStorage.getUnreadCount()}` },
+      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'output', content: '' },
+    ]);
+  };
+
+  const renderAnalytics = () => {
+    addLines([
+      { type: 'output', content: '' },
+      { type: 'header', content: '┌─ TRAFFIC SOURCES ───────────────────────────────┐' },
+      { type: 'output', content: '│ Direct  ████████████████████░░░░░░░░░░░░░  45%' },
+      { type: 'output', content: '│ GitHub  █████████████░░░░░░░░░░░░░░░░░░░░░  30%' },
+      { type: 'output', content: '│ Search  ███████████░░░░░░░░░░░░░░░░░░░░░░░  25%' },
+      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'output', content: '' },
+    ]);
+  };
+
+  const renderProjects = () => {
+    addLines([
+      { type: 'output', content: '' },
+      { type: 'header', content: '┌─ PROJECTS ──────────────────────────────────────┐' },
+      { type: 'success', content: '│ ● OsteoGuard-AI         [LIVE]   active dev' },
+      { type: 'output', content: '│ ○ Analytics Dashboard   [PEND]   coming soon' },
+      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'output', content: '' },
+    ]);
+  };
+
+  const renderSettings = () => {
+    addLines([
+      { type: 'output', content: '' },
+      { type: 'header', content: '┌─ GHOST ENTRY CONFIG ────────────────────────────┐' },
+      { type: 'output', content: '│ secret_password ....... admin@mehul123' },
+      { type: 'output', content: '│ activation_hotkey ..... Ctrl + Shift + X' },
+      { type: 'output', content: '│ auto_lock ............. disabled' },
+      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'output', content: '' },
+    ]);
+  };
+
+  const executeCommand = (raw: string) => {
+    const cmd = raw.trim().toLowerCase();
+    addLines([{ type: 'user', content: `${PROMPT} ${raw}` }]);
+
+    if (!cmd) return;
+
+    setHistory(prev => [...prev, raw]);
+    setHistoryIndex(-1);
+
+    switch (cmd) {
+      case 'help':
+      case '?':
+        addText('output', HELP_TEXT);
+        break;
+      case 'show overview':
       case 'overview':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-light text-[#f5f5f5] mb-6">System Overview</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-                <h4 className="text-gold text-lg mb-2">Total Visitors</h4>
-                <p className="text-3xl font-light text-[#f5f5f5]">1,234</p>
-                <p className="text-sm text-[#a0a0a0] mt-2">+12% from last month</p>
-              </div>
-              <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-                <h4 className="text-gold text-lg mb-2">Active Projects</h4>
-                <p className="text-3xl font-light text-[#f5f5f5]">4</p>
-                <p className="text-sm text-[#a0a0a0] mt-2">1 in development</p>
-              </div>
-              <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-                <h4 className="text-gold text-lg mb-2">Uptime</h4>
-                <p className="text-3xl font-light text-[#f5f5f5]">99.9%</p>
-                <p className="text-sm text-[#a0a0a0] mt-2">Last 30 days</p>
-              </div>
-            </div>
-          </div>
-        );
+        renderOverview();
+        break;
+      case 'access messages':
+      case 'messages':
+      case 'show messages':
+        renderMessages();
+        break;
+      case 'check analytics':
       case 'analytics':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-light text-[#f5f5f5] mb-6">Analytics Dashboard</h3>
-            <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-              <h4 className="text-gold text-lg mb-4">Traffic Sources</h4>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-[#f5f5f5]">Direct</span>
-                  <span className="text-gold">45%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#f5f5f5]">GitHub</span>
-                  <span className="text-gold">30%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#f5f5f5]">Search</span>
-                  <span className="text-gold">25%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        renderAnalytics();
+        break;
+      case 'list projects':
       case 'projects':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-light text-[#f5f5f5] mb-6">Project Management</h3>
-            <div className="space-y-4">
-              <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="text-gold text-lg">OsteoGuard-AI</h4>
-                    <p className="text-sm text-[#a0a0a0]">Active Development</p>
-                  </div>
-                  <span className="px-3 py-1 bg-green-900 text-green-300 text-sm rounded">Live</span>
-                </div>
-              </div>
-              <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="text-[#f5f5f5] text-lg">Analytics Dashboard</h4>
-                    <p className="text-sm text-[#a0a0a0]">Coming Soon</p>
-                  </div>
-                  <span className="px-3 py-1 bg-yellow-900 text-yellow-300 text-sm rounded">Pending</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        renderProjects();
+        break;
+      case 'open settings':
       case 'settings':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-light text-[#f5f5f5] mb-6">Settings</h3>
-            <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333]">
-              <h4 className="text-gold text-lg mb-4">Ghost Entry Settings</h4>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-[#f5f5f5]">Secret Password</span>
-                  <span className="text-sm text-[#a0a0a0]">admin@mehul123</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[#f5f5f5]">Activation Hotkey</span>
-                  <span className="text-sm text-[#a0a0a0">Ctrl+Shift+X</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        renderSettings();
+        break;
+      case 'mark all read':
+        messageStorage.markAllAsRead();
+        addText('success', '✓ All messages marked as read.');
+        break;
+      case 'export messages': {
+        const data = messageStorage.exportMessages();
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'messages.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        addText('success', '✓ messages.json downloaded.');
+        break;
+      }
+      case 'clear':
+      case 'cls':
+        setLines([]);
+        break;
+      case 'exit':
+      case 'logout':
+      case 'quit':
+        addText('system', 'Closing session...');
+        setTimeout(() => navigate('/'), 600);
+        break;
+      case 'whoami':
+        addText('output', 'mehul (admin)');
+        break;
+      case 'date':
+        addText('output', new Date().toString());
+        break;
       default:
-        return null;
+        addText('error', [
+          `command not found: ${raw}`,
+          `try "help" to see available commands.`,
+        ]);
+    }
+  };
+
+  const handleKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      executeCommand(input);
+      setInput('');
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (history.length === 0) return;
+      const next = historyIndex === -1 ? history.length - 1 : Math.max(0, historyIndex - 1);
+      setHistoryIndex(next);
+      setInput(history[next]);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIndex === -1) return;
+      const next = historyIndex + 1;
+      if (next >= history.length) {
+        setHistoryIndex(-1);
+        setInput('');
+      } else {
+        setHistoryIndex(next);
+        setInput(history[next]);
+      }
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      setLines([]);
+    }
+  };
+
+  const lineColor = (type: LineType) => {
+    switch (type) {
+      case 'user': return 'text-foreground';
+      case 'system': return 'text-muted-foreground';
+      case 'output': return 'text-foreground/90';
+      case 'error': return 'text-destructive';
+      case 'success': return 'text-green-400';
+      case 'header': return 'text-gold';
+      default: return 'text-foreground';
     }
   };
 
   return (
-    <div className="min-h-screen section-dark relative overflow-hidden">
-      <CyberPattern />
-      <div className="container max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-        <div className="py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
-          >
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-light text-[#f5f5f5] mb-6" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-              Admin Portal
-            </h1>
-            <div className="elegant-divider mx-auto mb-6" />
-            <p className="text-[#a0a0a0] text-lg">Welcome back, Mehul</p>
-          </motion.div>
-
-          <div className="flex flex-col lg:flex-row gap-8">
-            {/* Sidebar */}
-            <div className="lg:w-1/4">
-              <div className="bg-[#1a1a1a] rounded-lg border border-[#333] p-4">
-                <nav className="space-y-2">
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 ${
-                        activeTab === tab.id
-                          ? 'bg-gold text-[#0a0a0a]'
-                          : 'text-[#a0a0a0] hover:text-[#f5f5f5] hover:bg-[#2a2a2a]'
-                      }`}
-                    >
-                      <span className="capitalize">{tab.label}</span>
-                    </button>
-                  ))}
-                </nav>
-              </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="lg:w-3/4">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                {renderContent()}
-              </motion.div>
-            </div>
+    <div className="min-h-screen bg-[#0a0a0a] p-2 sm:p-4 md:p-6 font-mono text-sm">
+      {/* Terminal window */}
+      <div className="max-w-5xl mx-auto rounded-lg overflow-hidden shadow-2xl border border-gold/30 bg-[#0d0d0d]">
+        {/* Title bar */}
+        <div className="flex items-center justify-between px-4 py-2 bg-[#1a1a1a] border-b border-gold/20">
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full bg-red-500/70" />
+            <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
+            <span className="w-3 h-3 rounded-full bg-green-500/70" />
           </div>
+          <div className="text-xs text-muted-foreground tracking-widest">
+            ▰ ADMIN_TERMINAL — secure shell ▰
+          </div>
+          <div className="text-xs text-gold">●REC</div>
+        </div>
 
-          <div className="mt-12 text-center">
-            <ElegantButton href="/" variant="dark">
-              Back to Portfolio
-            </ElegantButton>
+        {/* Terminal body */}
+        <div
+          ref={scrollRef}
+          className="h-[75vh] overflow-y-auto p-4 sm:p-6 bg-gradient-to-br from-[#0a0a0a] to-[#0f0d08] relative"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(184,134,11,0.03) 0px, rgba(184,134,11,0.03) 1px, transparent 1px, transparent 3px)',
+          }}
+        >
+          {/* CRT scanline overlay */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-gold/[0.015] to-transparent" />
+
+          {lines.map(l => (
+            <div
+              key={l.id}
+              className={`whitespace-pre-wrap break-words leading-relaxed ${lineColor(l.type)}`}
+            >
+              {l.content || '\u00A0'}
+            </div>
+          ))}
+
+          {/* Active prompt */}
+          <div className="flex items-center mt-2">
+            <span className="text-gold mr-2">{PROMPT}</span>
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={handleKey}
+              autoFocus
+              spellCheck={false}
+              autoComplete="off"
+              className="flex-1 bg-transparent outline-none border-none text-foreground caret-gold font-mono"
+            />
+            <span className="w-2 h-4 bg-gold animate-pulse ml-1" />
           </div>
         </div>
-      </div>
 
-      {/* Notification */}
-      {notification && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          className="fixed top-4 right-4 bg-gold text-[#0a0a0a] px-6 py-3 rounded-lg z-50"
-        >
-          {notification}
-        </motion.div>
-      )}
+        {/* Status bar */}
+        <div className="flex items-center justify-between px-4 py-1.5 bg-[#1a1a1a] border-t border-gold/20 text-xs text-muted-foreground">
+          <span>session: <span className="text-gold">authenticated</span></span>
+          <span>type "help" for commands · "exit" to leave</span>
+          <span className="text-green-400">● online</span>
+        </div>
+      </div>
     </div>
   );
 };

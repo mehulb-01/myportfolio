@@ -7,7 +7,7 @@ interface GhostEntryProps {
 const GhostEntry: React.FC<GhostEntryProps> = ({ onSecretSequence }) => {
   const [isActive, setIsActive] = useState(false);
   const [currentInput, setCurrentInput] = useState('');
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const secretPassword = 'admin@mehul123';
 
