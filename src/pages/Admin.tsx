@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { messageStorage, Message } from '@/utils/messageStorage';
+import { messageStorage } from '@/utils/messageStorage';
 
 type LineType = 'system' | 'user' | 'output' | 'error' | 'success' | 'header';
 
@@ -10,12 +10,12 @@ interface TerminalLine {
   content: React.ReactNode;
 }
 
-const PROMPT = 'mehul@portfolio:~$';
+const PROMPT = 'root@mehul-sys:~#';
 
 const HELP_TEXT = [
   '',
   'AVAILABLE COMMANDS',
-  '──────────────────',
+  '──────────────────────────────────────────────',
   '  help              → show this menu',
   '  show overview     → system overview & stats',
   '  access messages   → view contact messages',
@@ -24,11 +24,23 @@ const HELP_TEXT = [
   '  open settings     → ghost entry settings',
   '  mark all read     → mark all messages as read',
   '  export messages   → download messages.json',
+  '  whoami            → current user',
+  '  date              → current system time',
   '  clear             → clear the terminal',
   '  exit              → return to portfolio',
   '',
-  'Tip: use ↑ / ↓ to navigate command history.',
+  'tip: ↑ / ↓ navigate command history · ctrl+l clears',
   '',
+];
+
+const BANNER = [
+  '  ███╗   ███╗███████╗██╗  ██╗██╗   ██╗██╗     ',
+  '  ████╗ ████║██╔════╝██║  ██║██║   ██║██║     ',
+  '  ██╔████╔██║█████╗  ███████║██║   ██║██║     ',
+  '  ██║╚██╔╝██║██╔══╝  ██╔══██║██║   ██║██║     ',
+  '  ██║ ╚═╝ ██║███████╗██║  ██║╚██████╔╝███████╗',
+  '  ╚═╝     ╚═╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝',
+  '         [ ROOT ACCESS · GHOST PROTOCOL ]      ',
 ];
 
 const Admin = () => {
@@ -37,6 +49,7 @@ const Admin = () => {
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
+  const [clock, setClock] = useState(new Date());
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lineId = useRef(0);
@@ -55,16 +68,20 @@ const Admin = () => {
 
   // Boot sequence
   useEffect(() => {
-    const boot = [
-      { type: 'system' as LineType, content: 'MEHUL//ADMIN-TERMINAL v2.4.1' },
-      { type: 'system' as LineType, content: 'Initializing secure session...' },
-      { type: 'success' as LineType, content: '[OK] Authentication verified' },
-      { type: 'success' as LineType, content: '[OK] Encryption layer active' },
-      { type: 'success' as LineType, content: '[OK] Ghost protocol engaged' },
-      { type: 'system' as LineType, content: '' },
-      { type: 'header' as LineType, content: 'Welcome back, Mehul.' },
-      { type: 'system' as LineType, content: 'Type "help" to list available commands.' },
-      { type: 'system' as LineType, content: '' },
+    const boot: { type: LineType; content: React.ReactNode }[] = [
+      { type: 'system', content: '[BOOT] mehul-os v2.4.1 — initializing kernel...' },
+      { type: 'system', content: '[BOOT] mounting /dev/ghost ... ok' },
+      { type: 'system', content: '[BOOT] loading crypto modules ... ok' },
+      { type: 'success', content: '[ OK ] authentication verified' },
+      { type: 'success', content: '[ OK ] encryption layer active (AES-256)' },
+      { type: 'success', content: '[ OK ] ghost protocol engaged' },
+      { type: 'success', content: '[ OK ] firewall rules loaded' },
+      { type: 'system', content: '' },
+      ...BANNER.map(b => ({ type: 'header' as LineType, content: b })),
+      { type: 'system', content: '' },
+      { type: 'header', content: '> welcome back, operator. session encrypted.' },
+      { type: 'system', content: '> type "help" to list available commands.' },
+      { type: 'system', content: '' },
     ];
     let i = 0;
     const interval = setInterval(() => {
@@ -74,8 +91,14 @@ const Admin = () => {
       }
       addLines([boot[i]]);
       i++;
-    }, 110);
+    }, 90);
     return () => clearInterval(interval);
+  }, []);
+
+  // Live clock
+  useEffect(() => {
+    const t = setInterval(() => setClock(new Date()), 1000);
+    return () => clearInterval(t);
   }, []);
 
   // Auto-scroll
@@ -102,15 +125,15 @@ const Admin = () => {
   const renderMessages = () => {
     const messages = messageStorage.getMessages();
     if (messages.length === 0) {
-      addText('output', ['', '> No messages found.', '> Inbox is empty.', '']);
+      addText('output', ['', '> no messages found. inbox is empty.', '']);
       return;
     }
     const unread = messages.filter(m => !m.read).length;
     const out: { type: LineType; content: React.ReactNode }[] = [
       { type: 'output', content: '' },
-      { type: 'header', content: `┌─ INBOX ─────────────────────────────────────────┐` },
-      { type: 'output', content: `│ Total: ${messages.length}  |  Unread: ${unread}` },
-      { type: 'header', content: `└─────────────────────────────────────────────────┘` },
+      { type: 'header', content: `┌─[ INBOX ]─────────────────────────────────────────────────┐` },
+      { type: 'output', content: `│ total: ${messages.length}  ·  unread: ${unread}` },
+      { type: 'header', content: `└───────────────────────────────────────────────────────────┘` },
       { type: 'output', content: '' },
     ];
     messages.forEach((m, idx) => {
@@ -118,11 +141,11 @@ const Admin = () => {
         type: 'output',
         content: (
           <div className="my-2">
-            <div className="text-gold">
-              [{String(idx + 1).padStart(2, '0')}] {m.name} {!m.read && <span className="text-primary">●NEW</span>}
+            <div className="text-[hsl(120_100%_60%)]">
+              [{String(idx + 1).padStart(2, '0')}] {m.name} {!m.read && <span className="text-[hsl(0_100%_65%)]">●NEW</span>}
             </div>
-            <div className="text-muted-foreground text-xs">    {formatDate(m.timestamp)}</div>
-            <div className="text-foreground/80 mt-1 pl-4 border-l border-gold/30 whitespace-pre-wrap">
+            <div className="text-[hsl(120_30%_45%)] text-xs">    {formatDate(m.timestamp)}</div>
+            <div className="text-[hsl(120_60%_75%)] mt-1 pl-4 border-l border-[hsl(120_100%_40%)]/40 whitespace-pre-wrap">
               {m.message}
             </div>
           </div>
@@ -136,12 +159,14 @@ const Admin = () => {
   const renderOverview = () => {
     addLines([
       { type: 'output', content: '' },
-      { type: 'header', content: '┌─ SYSTEM OVERVIEW ───────────────────────────────┐' },
+      { type: 'header', content: '┌─[ SYSTEM OVERVIEW ]───────────────────────────────────────┐' },
       { type: 'output', content: '│ visitors_total ........ 1,234  (+12% MoM)' },
       { type: 'output', content: '│ projects_active ....... 4      (1 in dev)' },
       { type: 'output', content: '│ uptime_30d ............ 99.9%' },
       { type: 'output', content: `│ messages_unread ....... ${messageStorage.getUnreadCount()}` },
-      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'output', content: `│ cpu_load .............. 0.42  0.51  0.48` },
+      { type: 'output', content: `│ mem_usage ............. 1.2GB / 8GB` },
+      { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
   };
@@ -149,11 +174,11 @@ const Admin = () => {
   const renderAnalytics = () => {
     addLines([
       { type: 'output', content: '' },
-      { type: 'header', content: '┌─ TRAFFIC SOURCES ───────────────────────────────┐' },
-      { type: 'output', content: '│ Direct  ████████████████████░░░░░░░░░░░░░  45%' },
-      { type: 'output', content: '│ GitHub  █████████████░░░░░░░░░░░░░░░░░░░░░  30%' },
-      { type: 'output', content: '│ Search  ███████████░░░░░░░░░░░░░░░░░░░░░░░  25%' },
-      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'header', content: '┌─[ TRAFFIC SOURCES ]───────────────────────────────────────┐' },
+      { type: 'output', content: '│ direct  ████████████████████░░░░░░░░░░░░░░░░░░░  45%' },
+      { type: 'output', content: '│ github  █████████████░░░░░░░░░░░░░░░░░░░░░░░░░░  30%' },
+      { type: 'output', content: '│ search  ███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%' },
+      { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
   };
@@ -161,10 +186,10 @@ const Admin = () => {
   const renderProjects = () => {
     addLines([
       { type: 'output', content: '' },
-      { type: 'header', content: '┌─ PROJECTS ──────────────────────────────────────┐' },
+      { type: 'header', content: '┌─[ PROJECTS ]──────────────────────────────────────────────┐' },
       { type: 'success', content: '│ ● OsteoGuard-AI         [LIVE]   active dev' },
       { type: 'output', content: '│ ○ Analytics Dashboard   [PEND]   coming soon' },
-      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
   };
@@ -172,11 +197,11 @@ const Admin = () => {
   const renderSettings = () => {
     addLines([
       { type: 'output', content: '' },
-      { type: 'header', content: '┌─ GHOST ENTRY CONFIG ────────────────────────────┐' },
+      { type: 'header', content: '┌─[ GHOST ENTRY CONFIG ]────────────────────────────────────┐' },
       { type: 'output', content: '│ secret_password ....... admin@mehul123' },
       { type: 'output', content: '│ activation_hotkey ..... Ctrl + Shift + X' },
       { type: 'output', content: '│ auto_lock ............. disabled' },
-      { type: 'header', content: '└─────────────────────────────────────────────────┘' },
+      { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
   };
@@ -218,7 +243,7 @@ const Admin = () => {
         break;
       case 'mark all read':
         messageStorage.markAllAsRead();
-        addText('success', '✓ All messages marked as read.');
+        addText('success', '✓ all messages marked as read.');
         break;
       case 'export messages': {
         const data = messageStorage.exportMessages();
@@ -239,18 +264,18 @@ const Admin = () => {
       case 'exit':
       case 'logout':
       case 'quit':
-        addText('system', 'Closing session...');
-        setTimeout(() => navigate('/'), 600);
+        addText('system', '> closing session... goodbye, operator.');
+        setTimeout(() => navigate('/'), 700);
         break;
       case 'whoami':
-        addText('output', 'mehul (admin)');
+        addText('output', 'root (mehul · admin)');
         break;
       case 'date':
         addText('output', new Date().toString());
         break;
       default:
         addText('error', [
-          `command not found: ${raw}`,
+          `bash: ${raw}: command not found`,
           `try "help" to see available commands.`,
         ]);
     }
@@ -285,77 +310,101 @@ const Admin = () => {
 
   const lineColor = (type: LineType) => {
     switch (type) {
-      case 'user': return 'text-foreground';
-      case 'system': return 'text-muted-foreground';
-      case 'output': return 'text-foreground/90';
-      case 'error': return 'text-destructive';
-      case 'success': return 'text-green-400';
-      case 'header': return 'text-gold';
-      default: return 'text-foreground';
+      case 'user': return 'text-[hsl(120_100%_75%)]';
+      case 'system': return 'text-[hsl(120_50%_55%)]';
+      case 'output': return 'text-[hsl(120_80%_70%)]';
+      case 'error': return 'text-[hsl(0_100%_65%)]';
+      case 'success': return 'text-[hsl(140_100%_60%)]';
+      case 'header': return 'text-[hsl(120_100%_55%)]';
+      default: return 'text-[hsl(120_80%_70%)]';
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-2 sm:p-4 md:p-6 font-mono text-sm">
-      {/* Terminal window */}
-      <div className="max-w-5xl mx-auto rounded-lg overflow-hidden shadow-2xl border border-gold/30 bg-[#0d0d0d]">
-        {/* Title bar */}
-        <div className="flex items-center justify-between px-4 py-2 bg-[#1a1a1a] border-b border-gold/20">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-red-500/70" />
-            <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
-            <span className="w-3 h-3 rounded-full bg-green-500/70" />
+    <div className="fixed inset-0 bg-black font-mono text-sm sm:text-[13px] overflow-hidden">
+      {/* Matrix-style background grid */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.07]"
+        style={{
+          backgroundImage:
+            'linear-gradient(hsl(120 100% 50%) 1px, transparent 1px), linear-gradient(90deg, hsl(120 100% 50%) 1px, transparent 1px)',
+          backgroundSize: '40px 40px',
+        }}
+      />
+
+      {/* CRT scanlines */}
+      <div
+        className="absolute inset-0 pointer-events-none z-10"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(0deg, rgba(0,255,70,0.06) 0px, rgba(0,255,70,0.06) 1px, transparent 1px, transparent 3px)',
+        }}
+      />
+
+      {/* Vignette */}
+      <div
+        className="absolute inset-0 pointer-events-none z-10"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%)',
+        }}
+      />
+
+      {/* Top status bar */}
+      <div className="relative z-20 flex items-center justify-between px-4 sm:px-6 py-2 border-b border-[hsl(120_100%_40%)]/30 bg-black/60 backdrop-blur-sm text-[11px] text-[hsl(120_100%_55%)]">
+        <div className="flex items-center gap-3">
+          <span className="inline-block w-2 h-2 rounded-full bg-[hsl(140_100%_55%)] animate-pulse shadow-[0_0_8px_hsl(140_100%_55%)]" />
+          <span className="tracking-widest">SECURE_SHELL</span>
+          <span className="hidden sm:inline text-[hsl(120_50%_45%)]">·</span>
+          <span className="hidden sm:inline text-[hsl(120_50%_55%)]">tty/ghost0</span>
+        </div>
+        <div className="hidden md:block tracking-[0.3em] text-[hsl(120_100%_50%)]">
+          ▰ MEHUL // ROOT TERMINAL ▰
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-[hsl(120_50%_55%)]">
+            {clock.toLocaleTimeString('en-US', { hour12: false })}
+          </span>
+          <span className="text-[hsl(0_100%_65%)] animate-pulse">●REC</span>
+        </div>
+      </div>
+
+      {/* Terminal body — fills the rest */}
+      <div
+        ref={scrollRef}
+        className="relative z-20 h-[calc(100vh-68px)] overflow-y-auto px-4 sm:px-8 md:px-12 py-6 text-[hsl(120_80%_70%)]"
+        style={{
+          textShadow: '0 0 6px hsl(120 100% 50% / 0.45)',
+        }}
+      >
+        {lines.map(l => (
+          <div
+            key={l.id}
+            className={`whitespace-pre-wrap break-words leading-relaxed ${lineColor(l.type)}`}
+          >
+            {l.content || '\u00A0'}
           </div>
-          <div className="text-xs text-muted-foreground tracking-widest">
-            ▰ ADMIN_TERMINAL — secure shell ▰
-          </div>
-          <div className="text-xs text-gold">●REC</div>
+        ))}
+
+        {/* Active prompt */}
+        <div className="flex items-center mt-2">
+          <span className="text-[hsl(140_100%_55%)] mr-2 shrink-0">{PROMPT}</span>
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={handleKey}
+            autoFocus
+            spellCheck={false}
+            autoComplete="off"
+            className="flex-1 bg-transparent outline-none border-none text-[hsl(120_100%_75%)] caret-[hsl(120_100%_55%)] font-mono"
+            style={{ textShadow: '0 0 6px hsl(120 100% 50% / 0.6)' }}
+          />
+          <span className="w-2.5 h-4 bg-[hsl(120_100%_55%)] animate-pulse ml-1 shadow-[0_0_8px_hsl(120_100%_55%)]" />
         </div>
 
-        {/* Terminal body */}
-        <div
-          ref={scrollRef}
-          className="h-[75vh] overflow-y-auto p-4 sm:p-6 bg-gradient-to-br from-[#0a0a0a] to-[#0f0d08] relative"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, rgba(184,134,11,0.03) 0px, rgba(184,134,11,0.03) 1px, transparent 1px, transparent 3px)',
-          }}
-        >
-          {/* CRT scanline overlay */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-gold/[0.015] to-transparent" />
-
-          {lines.map(l => (
-            <div
-              key={l.id}
-              className={`whitespace-pre-wrap break-words leading-relaxed ${lineColor(l.type)}`}
-            >
-              {l.content || '\u00A0'}
-            </div>
-          ))}
-
-          {/* Active prompt */}
-          <div className="flex items-center mt-2">
-            <span className="text-gold mr-2">{PROMPT}</span>
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={handleKey}
-              autoFocus
-              spellCheck={false}
-              autoComplete="off"
-              className="flex-1 bg-transparent outline-none border-none text-foreground caret-gold font-mono"
-            />
-            <span className="w-2 h-4 bg-gold animate-pulse ml-1" />
-          </div>
-        </div>
-
-        {/* Status bar */}
-        <div className="flex items-center justify-between px-4 py-1.5 bg-[#1a1a1a] border-t border-gold/20 text-xs text-muted-foreground">
-          <span>session: <span className="text-gold">authenticated</span></span>
-          <span>type "help" for commands · "exit" to leave</span>
-          <span className="text-green-400">● online</span>
-        </div>
+        {/* bottom spacer */}
+        <div className="h-12" />
       </div>
     </div>
   );
