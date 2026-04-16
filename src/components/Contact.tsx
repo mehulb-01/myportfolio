@@ -4,8 +4,49 @@ import { Textarea } from "@/components/ui/textarea";
 import ElegantButton from "@/components/ElegantButton";
 import CyberPattern from "@/components/CyberPattern";
 import ScrollDownButton from "@/components/ScrollDownButton";
+import { useState, FormEvent } from "react";
+import { messageStorage } from "@/utils/messageStorage";
 
 const Contact = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.name.trim() || !formData.message.trim()) {
+      setSubmitStatus('error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      // Store the message
+      messageStorage.addMessage(formData.name, formData.message);
+      
+      // Reset form
+      setFormData({ name: '', message: '' });
+      setSubmitStatus('success');
+      
+      // Reset status after 3 seconds
+      setTimeout(() => setSubmitStatus('idle'), 3000);
+    } catch (error) {
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus('idle'), 3000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleChange = (field: 'name' | 'message', value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setSubmitStatus('idle');
+  };
   return (
     <section id="contact" className="relative min-h-screen flex items-center px-4 sm:px-6 section-dark">
       <CyberPattern />
@@ -44,14 +85,17 @@ const Contact = () => {
             </div>
           </div>
 
-          <form className="space-y-4 sm:space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
             <div>
               <label className="block text-xs tracking-widest uppercase text-[#666] mb-2 font-light">
                 Name
               </label>
               <Input
+                value={formData.name}
+                onChange={(e) => handleChange('name', e.target.value)}
                 placeholder="Your name"
                 className="border-0 border-b border-[#333] rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-gold transition-colors font-light text-sm text-[#f5f5f5] placeholder:text-[#555]"
+                disabled={isSubmitting}
               />
             </div>
 
@@ -60,16 +104,31 @@ const Contact = () => {
                 Message
               </label>
               <Textarea
+                value={formData.message}
+                onChange={(e) => handleChange('message', e.target.value)}
                 placeholder="Your message..."
                 rows={5}
                 className="border-0 border-b border-[#333] rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-gold transition-colors resize-none font-light text-sm text-[#f5f5f5] placeholder:text-[#555]"
+                disabled={isSubmitting}
               />
             </div>
 
-            <ElegantButton type="submit" variant="dark">
+            {/* Status Messages */}
+            {submitStatus === 'success' && (
+              <div className="text-sm text-green-400 font-light">
+                Message sent successfully! I'll get back to you soon.
+              </div>
+            )}
+            {submitStatus === 'error' && (
+              <div className="text-sm text-red-400 font-light">
+                Please fill in all fields before sending.
+              </div>
+            )}
+
+            <ElegantButton type="submit" variant="dark" disabled={isSubmitting}>
               <span className="flex items-center justify-center gap-2">
                 <Send className="w-3 h-3" strokeWidth={1.5} />
-                Send Message
+                {isSubmitting ? 'Sending...' : 'Send Message'}
               </span>
             </ElegantButton>
           </form>
