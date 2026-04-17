@@ -13,34 +13,25 @@ const GhostEntry: React.FC<GhostEntryProps> = ({ onSecretSequence }) => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      console.log('Key pressed:', event.key, 'Ctrl:', event.ctrlKey, 'Shift:', event.shiftKey);
-      
       // Check for activation key (Ctrl + Shift + X)
       if (event.ctrlKey && event.shiftKey && event.key === 'X') {
-        console.log('Activation key pressed!');
         setIsActive(prev => !prev);
         setCurrentInput('');
         return;
       }
 
       // Only process if ghost entry is active
-      if (!isActive) {
-        console.log('Ghost entry not active, ignoring key');
-        return;
-      }
+      if (!isActive) return;
 
       // Don't capture if typing in input fields
       const target = event.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.contentEditable === 'true') {
-        console.log('Typing in input field, ignoring');
         return;
       }
 
       // Handle Enter key
       if (event.key === 'Enter') {
-        console.log('Enter pressed, checking password:', currentInput);
         if (currentInput === secretPassword) {
-          console.log('PASSWORD MATCHED! Navigating...');
           onSecretSequence();
           setIsActive(false);
           setCurrentInput('');
@@ -51,7 +42,6 @@ const GhostEntry: React.FC<GhostEntryProps> = ({ onSecretSequence }) => {
             document.body.style.boxShadow = '';
           }, 500);
         } else {
-          console.log('Password incorrect:', currentInput);
           setCurrentInput('');
         }
         return;
@@ -59,7 +49,6 @@ const GhostEntry: React.FC<GhostEntryProps> = ({ onSecretSequence }) => {
 
       // Handle Escape key to cancel
       if (event.key === 'Escape') {
-        console.log('Escape pressed, cancelling');
         setIsActive(false);
         setCurrentInput('');
         return;
@@ -74,7 +63,6 @@ const GhostEntry: React.FC<GhostEntryProps> = ({ onSecretSequence }) => {
       // Only capture alphanumeric characters
       if (event.key.length === 1) {
         const newInput = currentInput + event.key;
-        console.log('Adding character:', event.key, 'Current input:', newInput);
         setCurrentInput(newInput);
       }
     };

@@ -23,10 +23,11 @@ const HELP_TEXT = [
   '  list projects     → project management',
   '  open settings     → ghost entry settings',
   '  mark all read     → mark all messages as read',
+  '  delete all messages → delete all messages',
   '  export messages   → download messages.json',
   '  whoami            → current user',
   '  date              → current system time',
-  '  clear             → clear the terminal',
+  '  clear             → clear terminal',
   '  exit              → return to portfolio',
   '',
   'tip: ↑ / ↓ navigate command history · ctrl+l clears',
@@ -142,7 +143,7 @@ const Admin = () => {
         content: (
           <div className="my-2">
             <div className="text-[hsl(120_100%_60%)]">
-              [{String(idx + 1).padStart(2, '0')}] {m.name} {!m.read && <span className="text-[hsl(0_100%_65%)]">●NEW</span>}
+              [{String(idx).padStart(2, '0')}] {m.name} {!m.read && <span className="text-[hsl(0_100%_65%)]">●NEW</span>}
             </div>
             <div className="text-[hsl(120_30%_45%)] text-xs">    {formatDate(m.timestamp)}</div>
             <div className="text-[hsl(120_60%_75%)] mt-1 pl-4 border-l border-[hsl(120_100%_40%)]/40 whitespace-pre-wrap">
@@ -255,6 +256,16 @@ const Admin = () => {
         a.click();
         URL.revokeObjectURL(url);
         addText('success', '✓ messages.json downloaded.');
+        break;
+      }
+      case 'delete all messages': {
+        const messages = messageStorage.getMessages();
+        if (messages.length === 0) {
+          addText('error', 'no messages to delete.');
+          break;
+        }
+        messageStorage.clearAllMessages();
+        addText('success', `✓ all ${messages.length} messages deleted.`);
         break;
       }
       case 'clear':
@@ -400,7 +411,6 @@ const Admin = () => {
             className="flex-1 bg-transparent outline-none border-none text-[hsl(120_100%_75%)] caret-[hsl(120_100%_55%)] font-mono"
             style={{ textShadow: '0 0 6px hsl(120 100% 50% / 0.6)' }}
           />
-          <span className="w-2.5 h-4 bg-[hsl(120_100%_55%)] animate-pulse ml-1 shadow-[0_0_8px_hsl(120_100%_55%)]" />
         </div>
 
         {/* bottom spacer */}
