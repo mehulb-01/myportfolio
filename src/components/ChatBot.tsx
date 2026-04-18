@@ -4,80 +4,6 @@ import styled from "styled-components";
 import logo from "@/assets/logo.png";
 import { messageStorage } from "@/utils/messageStorage";
 
-const AnimatedSendButton = styled.div`
-  .Btn {
-    width: 35px;
-    height: 35px;
-    border: none;
-    border-radius: 50%;
-    background: linear-gradient(to right,#77530a,#ffd277,#77530a,#77530a,#ffd277,#77530a);
-    background-size: 250%;
-    background-position: left;
-    color: #ffd277;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition-duration: 1s;
-    overflow: hidden;
-  }
-
-  .Btn::before {
-    position: absolute;
-    content: "";
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 95%;
-    height: 95%;
-    border-radius: 50%;
-    transition-duration: 1s;
-    background-color: rgba(0, 0, 0, 0.842);
-    background-size: 200%;
-  }
-
-  .Btn:hover {
-    background-position: right;
-    transition-duration: 1s;
-  }
-
-  .Btn:hover::before {
-    background-position: right;
-    transition-duration: 1s;
-  }
-
-  .Btn:active {
-    transform: scale(0.95);
-  }
-
-  .Btn svg {
-    position: relative;
-    z-index: 1;
-    width: 14px;
-    height: 14px;
-    fill: #ffd277;
-    stroke: #ffd277;
-  }
-
-  .Btn.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .Btn.disabled:hover {
-    background-position: left;
-  }
-
-  .Btn.disabled:hover::before {
-    background-position: left;
-  }
-
-  .Btn.disabled:active {
-    transform: none;
-  }
-`;
-
 const SectionLink = styled.span`
   color: hsl(var(--gold));
   cursor: pointer;
@@ -243,11 +169,9 @@ const ChatBot = () => {
       isOption: true
     },
   ]);
-  const [input, setInput] = useState("");
   const [email, setEmail] = useState("");
   const [showEmailInput, setShowEmailInput] = useState(false);
   const [currentQuery, setCurrentQuery] = useState("");
-  const [hasSelectedFirstOption, setHasSelectedFirstOption] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -296,9 +220,6 @@ const ChatBot = () => {
   const handleOptionClick = (option: string) => {
     const userMsg: Message = { from: "user", text: option };
     setMessages((prev) => [...prev, userMsg]);
-    
-    // Mark that user has selected first option
-    setHasSelectedFirstOption(true);
     
     if (option === "Other assistance") {
       setShowEmailInput(true);
@@ -356,27 +277,6 @@ const ChatBot = () => {
     setEmail("");
     setShowEmailInput(false);
     setCurrentQuery("");
-  };
-
-  const send = () => {
-    const trimmed = input.trim();
-    if (!trimmed) return;
-    
-    if (showEmailInput) {
-      if (trimmed.includes("@")) {
-        setEmail(trimmed);
-        setCurrentQuery(trimmed);
-      } else {
-        setCurrentQuery(trimmed);
-      }
-      setInput("");
-      return;
-    }
-    
-    const userMsg: Message = { from: "user", text: trimmed };
-    const botMsg: Message = { from: "bot", text: "Please use the options above or select 'Other assistance' for custom queries." };
-    setMessages((prev) => [...prev, userMsg, botMsg]);
-    setInput("");
   };
 
   const subText = "rgba(255,255,255,0.6)";
@@ -522,45 +422,6 @@ const ChatBot = () => {
               )}
               <div ref={bottomRef} />
             </div>
-
-            {/* Input */}
-            {!showEmailInput && (
-              <div
-                className="flex items-center gap-2 pt-2 px-1"
-                style={{ borderTop: `1px solid ${divider}` }}
-              >
-                <input
-                  className="flex-1 text-sm px-3 py-2 outline-none"
-                  style={{
-                    background: hasSelectedFirstOption ? inputBg : "rgba(0,0,0,0.2)",
-                    border: `1px solid ${divider}`,
-                    color: hasSelectedFirstOption ? "#fff" : "rgba(255,255,255,0.4)",
-                    borderRadius: "0.5rem",
-                    fontFamily: "'Inter', sans-serif",
-                    cursor: hasSelectedFirstOption ? "text" : "not-allowed",
-                    opacity: hasSelectedFirstOption ? 1 : 0.6,
-                  }}
-                  placeholder={hasSelectedFirstOption ? "Type your message..." : "Choose an option to continue"}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && send()}
-                  disabled={!hasSelectedFirstOption}
-                />
-                <AnimatedSendButton>
-                  <button 
-                    className={`Btn ${!hasSelectedFirstOption ? 'disabled' : ''}`}
-                    onClick={send}
-                    title="Send"
-                    disabled={!hasSelectedFirstOption}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="22" y1="2" x2="11" y2="13"></line>
-                      <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
-                    </svg>
-                  </button>
-                </AnimatedSendButton>
-              </div>
-            )}
           </Card>
         )}
       </AnimatePresence>
