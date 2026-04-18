@@ -3,11 +3,6 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import styled, { keyframes } from "styled-components";
 import playIcon from "@/assets/play.png";
 
-const flicker = keyframes`
-  0%, 100% { opacity: 0.95; }
-  50% { opacity: 1; }
-`;
-
 const float = keyframes`
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-6px); }
@@ -59,13 +54,74 @@ const StyledChatBtn = styled.button`
   }
 `;
 
-const ScrollPanel = styled(motion.div)`
+/* ===== Luminous-style card ===== */
+type Theme = "dark" | "light";
+
+const LuminousCard = styled(motion.div)<{ $theme: Theme }>`
+  position: relative;
   width: 340px;
   max-width: calc(100vw - 2rem);
-  position: relative;
-  transform-style: preserve-3d;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 24px rgba(184, 134, 11, 0.25));
-  animation: ${flicker} 6s ease-in-out infinite;
+  height: 460px;
+  border-radius: 1.6rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: ${({ $theme }) => ($theme === "dark" ? "#fff" : "#0a0a0a")};
+  background: ${({ $theme }) =>
+    $theme === "dark"
+      ? "radial-gradient(circle at 50% 0%, #3a3a3a 0%, #1a1a1a 64%)"
+      : "radial-gradient(circle at 50% 0%, #fafafa 0%, #d8d4cc 70%)"};
+  box-shadow: ${({ $theme }) =>
+    $theme === "dark"
+      ? `inset 0 1.01rem 0.2rem -1rem #fff8,
+         inset 0 -4rem 3rem -3rem #0008,
+         0 -1.02rem 0.2rem -1rem #fff6,
+         0 1rem 0.2rem -1rem #000,
+         0 20px 40px -10px rgba(0,0,0,0.6),
+         0 0 24px rgba(184, 134, 11, 0.25)`
+      : `inset 0 1.01rem 0.2rem -1rem #fff,
+         inset 0 -4rem 3rem -3rem rgba(120, 90, 30, 0.18),
+         0 -1.02rem 0.2rem -1rem #fff,
+         0 1rem 0.2rem -1rem rgba(0,0,0,0.15),
+         0 20px 40px -10px rgba(0,0,0,0.25),
+         0 0 24px rgba(184, 134, 11, 0.2)`};
+  transition: background 0.6s ease, box-shadow 0.6s ease, color 0.6s ease;
+`;
+
+const Slit = styled.div<{ $theme: Theme }>`
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.6rem;
+  margin: auto;
+  width: 64%;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: ${({ $theme }) =>
+    $theme === "dark"
+      ? "linear-gradient(90deg, transparent, hsl(var(--gold)), #fff, hsl(var(--gold)), transparent)"
+      : "linear-gradient(90deg, transparent, hsl(var(--gold)), hsl(var(--gold) / 0.6), hsl(var(--gold)), transparent)"};
+  filter: blur(0.5px);
+  box-shadow: 0 0 18px 2px hsl(var(--gold) / 0.6), 0 0 40px 8px hsl(var(--gold) / 0.25);
+  opacity: 0.95;
+`;
+
+const Lumen = styled.div<{ $theme: Theme }>`
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2rem;
+  margin: auto;
+  width: 78%;
+  height: 14rem;
+  pointer-events: none;
+  background: ${({ $theme }) =>
+    $theme === "dark"
+      ? "radial-gradient(ellipse at 50% 0%, rgba(255, 220, 150, 0.55), rgba(255, 220, 150, 0) 70%)"
+      : "radial-gradient(ellipse at 50% 0%, rgba(255, 215, 130, 0.45), rgba(255, 215, 130, 0) 70%)"};
+  filter: blur(8px);
+  opacity: 0.9;
 `;
 
 type Message = { from: "user" | "bot"; text: string };
@@ -108,6 +164,49 @@ function getBotReply(input: string): string {
   return DEFAULT_REPLY;
 }
 
+/** Detect background brightness of the section behind the chatbot */
+function useSectionTheme(): Theme {
+  const [theme, setTheme] = useState<Theme>("dark");
+
+  useEffect(() => {
+    const detect = () => {
+      // Probe at the chatbot's anchor (bottom-right area)
+      const x = window.innerWidth - 80;
+      const y = window.innerHeight - 80;
+      const stack = document.elementsFromPoint(x, y);
+      // Skip the chatbot itself
+      const el = stack.find((e) => !(e as HTMLElement).closest("[data-chatbot-root]")) as HTMLElement | undefined;
+      if (!el) return;
+
+      let node: HTMLElement | null = el;
+      while (node) {
+        const bg = getComputedStyle(node).backgroundColor;
+        const m = bg.match(/rgba?\(([^)]+)\)/);
+        if (m) {
+          const [r, g, b, a = "1"] = m[1].split(",").map((v) => parseFloat(v.trim()));
+          if (a > 0.05) {
+            // perceived luminance
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            setTheme(lum > 0.55 ? "light" : "dark");
+            return;
+          }
+        }
+        node = node.parentElement;
+      }
+    };
+
+    detect();
+    window.addEventListener("scroll", detect, { passive: true });
+    window.addEventListener("resize", detect);
+    return () => {
+      window.removeEventListener("scroll", detect);
+      window.removeEventListener("resize", detect);
+    };
+  }, []);
+
+  return theme;
+}
+
 const ChatBot = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -115,6 +214,7 @@ const ChatBot = () => {
   ]);
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const theme = useSectionTheme();
 
   // 3D tilt for the button
   const btnX = useMotionValue(0);
@@ -145,149 +245,113 @@ const ChatBot = () => {
     setInput("");
   };
 
+  const isDark = theme === "dark";
+  const subText = isDark ? "rgba(255,255,255,0.6)" : "rgba(10,10,10,0.55)";
+  const userBubble = isDark ? "rgba(255,255,255,0.10)" : "rgba(10,10,10,0.06)";
+  const botBubble = isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.7)";
+  const divider = isDark ? "rgba(255,255,255,0.08)" : "rgba(10,10,10,0.08)";
+  const inputBg = isDark ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.7)";
+
   return (
     <div
+      data-chatbot-root
       className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4"
       style={{ perspective: "1000px" }}
     >
       <AnimatePresence>
         {open && (
-          <ScrollPanel
-            initial={{ opacity: 0, y: 40, rotateX: -25, scale: 0.85 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, rotateX: -25, scale: 0.85 }}
-            transition={{ type: "spring", stiffness: 200, damping: 22 }}
+          <LuminousCard
+            $theme={theme}
+            initial={{ opacity: 0, y: 30, scale: 0.9, rotateX: -10 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+            exit={{ opacity: 0, y: 30, scale: 0.9, rotateX: -10 }}
+            transition={{ type: "spring", stiffness: 220, damping: 22 }}
             style={{ transformOrigin: "bottom right" }}
           >
-            {/* Top scroll roller */}
-            <div
-              className="relative h-5 mx-1"
-              style={{
-                background: "linear-gradient(180deg, hsl(30, 20%, 25%), hsl(30, 25%, 15%) 50%, hsl(30, 20%, 25%))",
-                borderRadius: "10px",
-                boxShadow: "inset 0 2px 3px rgba(255,215,130,0.25), inset 0 -2px 3px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5)",
-                border: "1px solid hsl(var(--gold) / 0.5)",
-              }}
-            >
-              <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-gold/80 shadow-inner" />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-gold/80 shadow-inner" />
-            </div>
+            <Lumen $theme={theme} />
+            <Slit $theme={theme} />
 
-            {/* Parchment body */}
+            {/* Header */}
             <div
-              className="relative -my-2"
-              style={{
-                background: "hsl(38, 32%, 86%)",
-                boxShadow:
-                  "inset 0 0 0 1px hsl(var(--gold) / 0.5), inset 0 0 30px rgba(120, 80, 20, 0.18)",
-                color: "hsl(25, 40%, 18%)",
-              }}
+              className="relative flex items-center justify-between pt-6 pb-3 px-1"
+              style={{ borderBottom: `1px solid ${divider}` }}
             >
-              {/* Header */}
-              <div
-                className="relative px-4 py-3 flex items-center justify-between"
-                style={{ borderBottom: "1px solid hsl(var(--gold) / 0.4)" }}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-lg" style={{ color: "hsl(38, 70%, 35%)" }}>⚜</span>
-                  <span
-                    className="text-sm tracking-wider"
-                    style={{ color: "hsl(25, 50%, 20%)", fontFamily: "'Cormorant Garamond', serif", fontWeight: 500 }}
-                  >
-                    Codex Keeper
-                  </span>
-                </div>
-                <button
-                  onClick={() => setOpen(false)}
-                  className="text-base leading-none transition-transform duration-300 hover:rotate-90"
-                  style={{ color: "hsl(25, 40%, 25%)" }}
-                  aria-label="Close"
+              <div className="flex items-center gap-2">
+                <span className="text-lg" style={{ color: "hsl(var(--gold))" }}>⚜</span>
+                <span
+                  className="text-sm tracking-wider"
+                  style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500 }}
                 >
-                  ✕
-                </button>
+                  Codex Keeper
+                </span>
               </div>
-
-              {/* Messages */}
-              <div
-                className="relative overflow-y-auto px-4 py-4 space-y-3"
-                style={{ minHeight: 0, maxHeight: "min(360px, 50vh)" }}
+              <button
+                onClick={() => setOpen(false)}
+                className="text-base leading-none opacity-70 hover:opacity-100 transition-all duration-300 hover:rotate-90"
+                aria-label="Close"
               >
-                {messages.map((msg, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className="max-w-[85%] px-3 py-2 text-sm leading-relaxed"
-                      style={{
-                        background:
-                          msg.from === "user" ? "hsl(38, 38%, 76%)" : "hsl(38, 28%, 92%)",
-                        border: "1px solid hsl(var(--gold) / 0.5)",
-                        color: "hsl(25, 45%, 18%)",
-                        borderRadius: "2px",
-                        fontFamily: "'Inter', sans-serif",
-                        textTransform: "none",
-                      }}
-                    >
-                      {msg.text}
-                    </div>
-                  </motion.div>
-                ))}
-                <div ref={bottomRef} />
-              </div>
-
-              {/* Divider with ornament */}
-              <div className="relative flex items-center px-3 py-1">
-                <div className="flex-1 h-px" style={{ background: "hsl(var(--gold) / 0.4)" }} />
-                <span className="px-2 text-xs" style={{ color: "hsl(38, 70%, 35%)" }}>❦</span>
-                <div className="flex-1 h-px" style={{ background: "hsl(var(--gold) / 0.4)" }} />
-              </div>
-
-              {/* Input */}
-              <div className="relative flex items-center gap-2 px-3 pb-3 pt-1">
-                <input
-                  className="flex-1 text-sm px-3 py-2 outline-none"
-                  style={{
-                    background: "hsl(38, 30%, 94%)",
-                    border: "1px solid hsl(var(--gold) / 0.5)",
-                    color: "hsl(25, 45%, 18%)",
-                    borderRadius: "2px",
-                    fontFamily: "'Inter', sans-serif",
-                    textTransform: "none",
-                  }}
-                  placeholder="Speak your query..."
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && send()}
-                />
-                <button
-                  onClick={send}
-                  className="text-xl px-2 transition-transform hover:scale-110"
-                  style={{ color: "hsl(38, 70%, 30%)" }}
-                  title="Send"
-                >
-                  ❧
-                </button>
-              </div>
+                ✕
+              </button>
             </div>
 
-            {/* Bottom scroll roller */}
+            {/* Messages */}
             <div
-              className="relative h-5 mx-1"
-              style={{
-                background: "linear-gradient(180deg, hsl(30, 20%, 25%), hsl(30, 25%, 15%) 50%, hsl(30, 20%, 25%))",
-                borderRadius: "10px",
-                boxShadow: "inset 0 2px 3px rgba(255,215,130,0.25), inset 0 -2px 3px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5)",
-                border: "1px solid hsl(var(--gold) / 0.5)",
-              }}
+              className="relative flex-1 overflow-y-auto px-1 py-3 space-y-2"
+              style={{ minHeight: 0 }}
             >
-              <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-gold/80 shadow-inner" />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-gold/80 shadow-inner" />
+              {messages.map((msg, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className="max-w-[85%] px-3 py-2 text-sm leading-relaxed"
+                    style={{
+                      background: msg.from === "user" ? userBubble : botBubble,
+                      borderRadius: "0.6rem",
+                      backdropFilter: "blur(6px)",
+                      fontFamily: "'Inter', sans-serif",
+                    }}
+                  >
+                    {msg.text}
+                  </div>
+                </motion.div>
+              ))}
+              <div ref={bottomRef} />
             </div>
-          </ScrollPanel>
+
+            {/* Input */}
+            <div
+              className="relative flex items-center gap-2 pt-2 px-1"
+              style={{ borderTop: `1px solid ${divider}` }}
+            >
+              <input
+                className="flex-1 text-sm px-3 py-2 outline-none"
+                style={{
+                  background: inputBg,
+                  border: `1px solid ${divider}`,
+                  color: "inherit",
+                  borderRadius: "0.5rem",
+                  fontFamily: "'Inter', sans-serif",
+                }}
+                placeholder="Speak your query..."
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && send()}
+              />
+              <button
+                onClick={send}
+                className="text-xl px-2 transition-transform hover:scale-110"
+                style={{ color: "hsl(var(--gold))" }}
+                title="Send"
+              >
+                ❧
+              </button>
+            </div>
+          </LuminousCard>
         )}
       </AnimatePresence>
 
