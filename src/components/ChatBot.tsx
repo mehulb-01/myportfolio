@@ -183,7 +183,9 @@ function useSectionTheme(): Theme {
         const bg = getComputedStyle(node).backgroundColor;
         const m = bg.match(/rgba?\(([^)]+)\)/);
         if (m) {
-          const [r, g, b, a = "1"] = m[1].split(",").map((v) => parseFloat(v.trim()));
+          const parts = m[1].split(",").map((v) => parseFloat(v.trim()));
+          const [r, g, b] = parts;
+          const a = parts.length > 3 ? parts[3] : 1;
           if (a > 0.05) {
             // perceived luminance
             const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
