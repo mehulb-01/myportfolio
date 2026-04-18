@@ -125,7 +125,7 @@ const ChatBot = () => {
               style={{ borderBottom: `1px solid ${divider}` }}
             >
               <div className="flex items-center gap-2">
-                <span className="text-lg" style={{ color: "hsl(var(--gold))" }}>⚜</span>
+                <span className="text-lg" style={{ color: "hsl(var(--gold))" }}>â</span>
                 <span
                   className="text-sm tracking-wider"
                   style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 500 }}
@@ -138,7 +138,7 @@ const ChatBot = () => {
                 className="text-base leading-none opacity-70 hover:opacity-100 transition-all duration-300 hover:rotate-90"
                 aria-label="Close"
               >
-                ✕
+                ×
               </button>
             </div>
 
@@ -195,7 +195,7 @@ const ChatBot = () => {
                 style={{ color: "hsl(var(--gold))" }}
                 title="Send"
               >
-                ❧
+                â§
               </button>
             </div>
           </Card>
