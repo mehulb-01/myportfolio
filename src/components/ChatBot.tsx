@@ -177,39 +177,29 @@ const ChatBot = () => {
             <div
               className="relative -my-2"
               style={{
-                background:
-                  "linear-gradient(180deg, hsl(35, 30%, 88%) 0%, hsl(38, 35%, 82%) 50%, hsl(35, 30%, 86%) 100%)",
+                background: "hsl(38, 32%, 86%)",
                 boxShadow:
-                  "inset 0 0 60px rgba(120, 80, 20, 0.25), inset 0 0 12px rgba(80, 50, 10, 0.4), 0 0 0 1px hsl(var(--gold) / 0.6)",
+                  "inset 0 0 0 1px hsl(var(--gold) / 0.5), inset 0 0 30px rgba(120, 80, 20, 0.18)",
                 color: "hsl(25, 40%, 18%)",
               }}
             >
-              {/* Parchment texture overlay */}
-              <div
-                className="absolute inset-0 pointer-events-none opacity-30 mix-blend-multiply"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle at 20% 30%, rgba(120,80,20,0.3) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(120,80,20,0.25) 0%, transparent 35%), radial-gradient(circle at 50% 50%, rgba(80,50,10,0.15) 0%, transparent 60%)",
-                }}
-              />
-
               {/* Header */}
               <div
-                className="relative px-4 py-3 flex items-center justify-between border-b"
-                style={{ borderColor: "hsl(var(--gold) / 0.5)" }}
+                className="relative px-4 py-3 flex items-center justify-between"
+                style={{ borderBottom: "1px solid hsl(var(--gold) / 0.4)" }}
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-xl" style={{ color: "hsl(38, 70%, 35%)", textShadow: "0 1px 0 rgba(255,255,255,0.4)" }}>⚜️</span>
+                  <span className="text-lg" style={{ color: "hsl(38, 70%, 35%)" }}>⚜</span>
                   <span
-                    className="font-medieval text-sm tracking-widest uppercase"
-                    style={{ color: "hsl(25, 50%, 20%)", textShadow: "0 1px 0 rgba(255,255,255,0.4)" }}
+                    className="text-sm tracking-wider"
+                    style={{ color: "hsl(25, 50%, 20%)", fontFamily: "'Cormorant Garamond', serif", fontWeight: 500 }}
                   >
                     Codex Keeper
                   </span>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
-                  className="text-lg leading-none transition-colors hover:rotate-90 transition-transform duration-300"
+                  className="text-base leading-none transition-transform duration-300 hover:rotate-90"
                   style={{ color: "hsl(25, 40%, 25%)" }}
                   aria-label="Close"
                 >
@@ -225,26 +215,21 @@ const ChatBot = () => {
                 {messages.map((msg, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, y: 10, rotateX: -10 }}
-                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                    transition={{ duration: 0.3 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
                     className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}
-                    style={{ transformStyle: "preserve-3d" }}
                   >
                     <div
-                      className="max-w-[85%] px-3 py-2 text-sm leading-relaxed font-serif"
+                      className="max-w-[85%] px-3 py-2 text-sm leading-relaxed"
                       style={{
                         background:
-                          msg.from === "user"
-                            ? "linear-gradient(135deg, hsl(38, 50%, 75%), hsl(38, 45%, 68%))"
-                            : "linear-gradient(135deg, hsl(35, 25%, 92%), hsl(35, 30%, 86%))",
-                        border: "1px solid hsl(var(--gold) / 0.6)",
-                        boxShadow:
-                          msg.from === "user"
-                            ? "inset 0 1px 2px rgba(255,255,255,0.4), 0 2px 6px rgba(80,50,10,0.3), 0 0 0 1px rgba(120,80,20,0.2)"
-                            : "inset 0 1px 2px rgba(255,255,255,0.6), 0 2px 4px rgba(80,50,10,0.2)",
+                          msg.from === "user" ? "hsl(38, 38%, 76%)" : "hsl(38, 28%, 92%)",
+                        border: "1px solid hsl(var(--gold) / 0.5)",
                         color: "hsl(25, 45%, 18%)",
                         borderRadius: "2px",
+                        fontFamily: "'Inter', sans-serif",
+                        textTransform: "none",
                       }}
                     >
                       {msg.text}
@@ -256,21 +241,22 @@ const ChatBot = () => {
 
               {/* Divider with ornament */}
               <div className="relative flex items-center px-3 py-1">
-                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-                <span className="px-2 text-gold text-xs">❦</span>
-                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+                <div className="flex-1 h-px" style={{ background: "hsl(var(--gold) / 0.4)" }} />
+                <span className="px-2 text-xs" style={{ color: "hsl(38, 70%, 35%)" }}>❦</span>
+                <div className="flex-1 h-px" style={{ background: "hsl(var(--gold) / 0.4)" }} />
               </div>
 
               {/* Input */}
               <div className="relative flex items-center gap-2 px-3 pb-3 pt-1">
                 <input
-                  className="flex-1 text-sm px-3 py-2 outline-none font-serif"
+                  className="flex-1 text-sm px-3 py-2 outline-none"
                   style={{
-                    background: "linear-gradient(180deg, hsl(35, 25%, 80%), hsl(35, 30%, 86%))",
-                    border: "1px solid hsl(var(--gold) / 0.6)",
+                    background: "hsl(38, 30%, 94%)",
+                    border: "1px solid hsl(var(--gold) / 0.5)",
                     color: "hsl(25, 45%, 18%)",
-                    boxShadow: "inset 0 2px 4px rgba(80,50,10,0.25)",
                     borderRadius: "2px",
+                    fontFamily: "'Inter', sans-serif",
+                    textTransform: "none",
                   }}
                   placeholder="Speak your query..."
                   value={input}
@@ -279,8 +265,8 @@ const ChatBot = () => {
                 />
                 <button
                   onClick={send}
-                  className="text-xl px-2 transition-transform hover:scale-125 hover:-translate-y-0.5"
-                  style={{ color: "hsl(38, 70%, 30%)", textShadow: "0 1px 0 rgba(255,255,255,0.4)" }}
+                  className="text-xl px-2 transition-transform hover:scale-110"
+                  style={{ color: "hsl(38, 70%, 30%)" }}
                   title="Send"
                 >
                   ❧
