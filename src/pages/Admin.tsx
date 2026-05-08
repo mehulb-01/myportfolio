@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { messageStorage } from '@/utils/messageStorage';
+import { viewTracker } from '@/utils/viewTracker';
 
 type LineType = 'system' | 'user' | 'output' | 'error' | 'success' | 'header';
 
@@ -20,6 +21,7 @@ const HELP_TEXT = [
   '  show overview     → system overview & stats',
   '  access messages   → view contact messages',
   '  check analytics   → traffic & analytics',
+  '  show views        → page view statistics',
   '  list projects     → project management',
   '  open settings     → ghost entry settings',
   '  mark all read     → mark all messages as read',
@@ -203,6 +205,7 @@ const Admin = () => {
       { type: 'output', content: `│ timezone .............. ${timezone}` },
       { type: 'output', content: `│ language .............. ${language}` },
       { type: 'output', content: `│ platform .............. ${platform}` },
+      { type: 'output', content: `│ total_page_views ...... ${viewTracker.getTotalViews()}` },
       { type: 'output', content: `│ messages_unread ....... ${messageStorage.getUnreadCount()}` },
       { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
@@ -242,6 +245,61 @@ const Admin = () => {
       { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
+  };
+
+  const renderViews = () => {
+    const totalViews = viewTracker.getTotalViews();
+    const todayViews = viewTracker.getTodayViews();
+    const weekViews = viewTracker.getViewsFromLastDays(7);
+    const monthViews = viewTracker.getViewsFromLastDays(30);
+    const uniqueDevices = viewTracker.getUniqueDevices();
+    const topReferrers = viewTracker.getTopReferrers(3);
+    const recentViews = viewTracker.getViews().slice(0, 5);
+
+    const out: { type: LineType; content: React.ReactNode }[] = [
+      { type: 'output', content: '' },
+      { type: 'header', content: '┌─[ HOMEPAGE VIEW STATISTICS ]──────────────────────────────┐' },
+      { type: 'output', content: `│ total_views ........... ${totalViews}` },
+      { type: 'output', content: `│ today_views ........... ${todayViews.length}` },
+      { type: 'output', content: `│ week_views ............ ${weekViews.length}` },
+      { type: 'output', content: `│ month_views ........... ${monthViews.length}` },
+      { type: 'output', content: `│ unique_devices ........ ${uniqueDevices}` },
+      { type: 'header', content: '├─[ TOP REFERRERS ]─────────────────────────────────────────┤' },
+    ];
+
+    if (topReferrers.length === 0) {
+      out.push({ type: 'output', content: '│ no referrer data available' });
+    } else {
+      topReferrers.forEach((ref, idx) => {
+        const bar = '█'.repeat(Math.min(ref.count, 20));
+        out.push({ type: 'output', content: `│ ${idx + 1}. ${ref.referrer.slice(0, 30).padEnd(30)} ${bar} ${ref.count}` });
+      });
+    }
+
+    out.push(
+      { type: 'header', content: '├─[ RECENT VIEWS ]──────────────────────────────────────────┤' }
+    );
+
+    if (recentViews.length === 0) {
+      out.push({ type: 'output', content: '│ no views recorded yet' });
+    } else {
+      recentViews.forEach((view, idx) => {
+        const time = new Date(view.timestamp).toLocaleString('en-US', { 
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+        });
+        out.push({ 
+          type: 'output', 
+          content: `│ ${String(idx + 1).padStart(2)}. ${time} · ${view.screenResolution}` 
+        });
+      });
+    }
+
+    out.push(
+      { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
+      { type: 'output', content: '' }
+    );
+
+    addLines(out);
   };
 
   const renderProjects = () => {
@@ -293,6 +351,10 @@ const Admin = () => {
       case 'check analytics':
       case 'analytics':
         renderAnalytics();
+        break;
+      case 'show views':
+      case 'views':
+        renderViews();
         break;
       case 'list projects':
       case 'projects':
