@@ -173,10 +173,30 @@ const ChatBot = () => {
   const [showEmailInput, setShowEmailInput] = useState(false);
   const [currentQuery, setCurrentQuery] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const chatButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
+
+  // Click outside handler to close chatbot
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!open) return;
+      
+      const target = event.target as Node;
+      const isInsideChat = chatContainerRef.current?.contains(target);
+      const isChatButton = chatButtonRef.current?.contains(target);
+      
+      if (!isInsideChat && !isChatButton) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [open]);
 
   const scrollToSection = (sectionId: string) => {
     const section = document.getElementById(sectionId);
@@ -293,6 +313,7 @@ const ChatBot = () => {
       <AnimatePresence>
         {open && (
           <Card
+            ref={chatContainerRef}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -427,7 +448,7 @@ const ChatBot = () => {
       </AnimatePresence>
 
       {/* Simple elegant button */}
-      <StyledChatBtn onClick={() => setOpen((v) => !v)} aria-label="Toggle chat">
+      <StyledChatBtn ref={chatButtonRef} onClick={() => setOpen((v) => !v)} aria-label="Toggle chat">
         {open ? (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="18" y1="6" x2="6" y2="18" />
