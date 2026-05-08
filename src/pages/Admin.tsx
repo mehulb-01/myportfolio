@@ -54,6 +54,7 @@ const Admin = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lineId = useRef(0);
+  const sessionStart = useRef(Date.now());
 
   const addLines = (newLines: { type: LineType; content: React.ReactNode }[]) => {
     setLines(prev => [
@@ -157,16 +158,56 @@ const Admin = () => {
     addLines(out);
   };
 
+  const formatUptime = (ms: number) => {
+    const seconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    if (days > 0) return `${days}d ${hours % 24}h ${minutes % 60}m`;
+    if (hours > 0) return `${hours}h ${minutes % 60}m ${seconds % 60}s`;
+    if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+    return `${seconds}s`;
+  };
+
   const renderOverview = () => {
+    const sessionUptime = Date.now() - sessionStart.current;
+    const cpuCores = navigator.hardwareConcurrency || 'unknown';
+    const deviceMemory = (navigator as any).deviceMemory || 'unknown';
+    const screenRes = `${window.screen.width}x${window.screen.height}`;
+    const viewport = `${window.innerWidth}x${window.innerHeight}`;
+    const protocol = window.location.protocol.replace(':', '');
+    const hostname = window.location.hostname;
+    const pathname = window.location.pathname || '/';
+    const onlineStatus = navigator.onLine ? 'online' : 'offline';
+    const userAgent = navigator.userAgent;
+    const platform = navigator.platform;
+    const language = navigator.language;
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const memory = (performance as any).memory;
+    const usedJSHeap = memory ? Math.round(memory.usedJSHeapSize / 1048576) : 'N/A';
+    const totalJSHeap = memory ? Math.round(memory.totalJSHeapSize / 1048576) : 'N/A';
+
     addLines([
       { type: 'output', content: '' },
       { type: 'header', content: '┌─[ SYSTEM OVERVIEW ]───────────────────────────────────────┐' },
-      { type: 'output', content: '│ visitors_total ........ 1,234  (+12% MoM)' },
-      { type: 'output', content: '│ projects_active ....... 4      (1 in dev)' },
-      { type: 'output', content: '│ uptime_30d ............ 99.9%' },
+      { type: 'output', content: `│ session_uptime ........ ${formatUptime(sessionUptime)}` },
+      { type: 'output', content: `│ cpu_cores ............. ${cpuCores}` },
+      { type: 'output', content: `│ device_memory ......... ${deviceMemory}GB (reported)` },
+      { type: 'output', content: `│ js_heap_used .......... ${usedJSHeap}MB / ${totalJSHeap}MB` },
+      { type: 'output', content: `│ screen_resolution ..... ${screenRes}` },
+      { type: 'output', content: `│ viewport_size ....... ${viewport}` },
+      { type: 'output', content: `│ protocol .............. ${protocol}` },
+      { type: 'output', content: `│ hostname .............. ${hostname}` },
+      { type: 'output', content: `│ pathname .............. ${pathname}` },
+      { type: 'output', content: `│ online_status ......... ${onlineStatus}` },
+      { type: 'output', content: `│ timezone .............. ${timezone}` },
+      { type: 'output', content: `│ language .............. ${language}` },
+      { type: 'output', content: `│ platform .............. ${platform}` },
       { type: 'output', content: `│ messages_unread ....... ${messageStorage.getUnreadCount()}` },
-      { type: 'output', content: `│ cpu_load .............. 0.42  0.51  0.48` },
-      { type: 'output', content: `│ mem_usage ............. 1.2GB / 8GB` },
+      { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
+      { type: 'output', content: '' },
+      { type: 'header', content: '┌─[ BROWSER INFO ]──────────────────────────────────────────┐' },
+      { type: 'output', content: `│ ${userAgent.slice(0, 57)}` },
       { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
