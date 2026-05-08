@@ -4,7 +4,7 @@ type Variant = "dark" | "light";
 
 const StyledButton = styled.button<{ $variant: Variant; disabled?: boolean }>`
   font-size: 13px;
-  padding: 10px 28px;
+  padding: 10px 36px;
   border-radius: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;

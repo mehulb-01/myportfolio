@@ -1,11 +1,69 @@
 import { Mail, MapPin, Send } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import ElegantButton from "@/components/ElegantButton";
 import CyberPattern from "@/components/CyberPattern";
 import ScrollDownButton from "@/components/ScrollDownButton";
 import { useState, FormEvent } from "react";
 import { messageStorage } from "@/utils/messageStorage";
+import styled from "styled-components";
+
+const StyledFormControl = styled.div`
+  .form-control {
+    position: relative;
+    margin: 0 0 32px;
+    width: 100%;
+  }
+
+  .form-control input,
+  .form-control textarea {
+    background-color: transparent;
+    border: 0;
+    border-bottom: 2px solid #444;
+    display: block;
+    width: 100%;
+    padding: 15px 0;
+    font-size: 15px;
+    color: #f5f5f5;
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    resize: none;
+    outline: none;
+    transition: border-bottom-color 0.3s;
+  }
+
+  .form-control input:focus,
+  .form-control input:valid,
+  .form-control textarea:focus,
+  .form-control textarea:valid {
+    border-bottom-color: #b8860b;
+  }
+
+  .form-control label {
+    position: absolute;
+    top: 15px;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .form-control label span {
+    display: inline-block;
+    font-size: 13px;
+    min-width: 5px;
+    color: #b8860b;
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .form-control input:focus + label span,
+  .form-control input:valid + label span,
+  .form-control textarea:focus + label span,
+  .form-control textarea:valid + label span {
+    transform: translateY(-30px);
+    color: #b8860b;
+  }
+`;
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -85,42 +143,47 @@ const Contact = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-            <div>
-              <label className="block text-xs tracking-widest uppercase text-[#666] mb-2 font-light">
-                Name
-              </label>
-              <Input
-                value={formData.name}
-                onChange={(e) => handleChange('name', e.target.value)}
-                placeholder="Your name"
-                className="border-0 border-b border-[#333] rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-gold transition-colors font-light text-sm text-[#f5f5f5] placeholder:text-[#555]"
-                disabled={isSubmitting}
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="space-y-0">
+            <StyledFormControl>
+              <div className="form-control">
+                <input
+                  type="email"
+                  required
+                  value={formData.name}
+                  onChange={(e) => handleChange('name', e.target.value)}
+                  disabled={isSubmitting}
+                />
+                <label>
+                  {"Email".split("").map((char, i) => (
+                    <span key={i} style={{ transitionDelay: `${i * 50}ms` }}>{char}</span>
+                  ))}
+                </label>
+              </div>
 
-            <div>
-              <label className="block text-xs tracking-widest uppercase text-[#666] mb-2 font-light">
-                Message
-              </label>
-              <Textarea
-                value={formData.message}
-                onChange={(e) => handleChange('message', e.target.value)}
-                placeholder="Your message..."
-                rows={5}
-                className="border-0 border-b border-[#333] rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-gold transition-colors resize-none font-light text-sm text-[#f5f5f5] placeholder:text-[#555]"
-                disabled={isSubmitting}
-              />
-            </div>
+              <div className="form-control">
+                <textarea
+                  required
+                  rows={5}
+                  value={formData.message}
+                  onChange={(e) => handleChange('message', e.target.value)}
+                  disabled={isSubmitting}
+                />
+                <label>
+                  {"Message".split("").map((char, i) => (
+                    <span key={i} style={{ transitionDelay: `${i * 50}ms` }}>{char}</span>
+                  ))}
+                </label>
+              </div>
+            </StyledFormControl>
 
             {/* Status Messages */}
             {submitStatus === 'success' && (
-              <div className="text-sm text-green-400 font-light">
+              <div className="text-sm text-green-400 font-light mb-8">
                 Message sent successfully! I'll get back to you soon.
               </div>
             )}
             {submitStatus === 'error' && (
-              <div className="text-sm text-red-400 font-light">
+              <div className="text-sm text-red-400 font-light mb-8">
                 Please fill in all fields before sending.
               </div>
             )}
