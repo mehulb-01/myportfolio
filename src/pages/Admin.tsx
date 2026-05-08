@@ -214,12 +214,31 @@ const Admin = () => {
   };
 
   const renderAnalytics = () => {
+    const nav = performance.navigation as any;
+    const timing = performance.timing;
+    const referrer = document.referrer || 'direct / none';
+    const loadTime = timing ? timing.loadEventEnd - timing.navigationStart : 'N/A';
+    const domReady = timing ? timing.domContentLoadedEventEnd - timing.navigationStart : 'N/A';
+    const connection = (navigator as any).connection;
+    const networkType = connection?.effectiveType || 'unknown';
+    const networkDownlink = connection?.downlink ? `${connection.downlink} Mbps` : 'unknown';
+    const networkRtt = connection?.rtt ? `${connection.rtt} ms` : 'unknown';
+    const pageViews = nav?.type === 0 ? 'navigate' : nav?.type === 1 ? 'reload' : nav?.type === 2 ? 'back/forward' : 'unknown';
+    const historyLength = window.history.length;
+
     addLines([
       { type: 'output', content: '' },
-      { type: 'header', content: '┌─[ TRAFFIC SOURCES ]───────────────────────────────────────┐' },
-      { type: 'output', content: '│ direct  ████████████████████░░░░░░░░░░░░░░░░░░░  45%' },
-      { type: 'output', content: '│ github  █████████████░░░░░░░░░░░░░░░░░░░░░░░░░░  30%' },
-      { type: 'output', content: '│ search  ███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░  25%' },
+      { type: 'header', content: '┌─[ REAL-TIME ANALYTICS ]───────────────────────────────────┐' },
+      { type: 'output', content: `│ referrer_source ....... ${referrer.slice(0, 50)}` },
+      { type: 'output', content: `│ navigation_type ....... ${pageViews}` },
+      { type: 'output', content: `│ history_length ........ ${historyLength}` },
+      { type: 'output', content: `│ network_type .......... ${networkType}` },
+      { type: 'output', content: `│ downlink_speed ........ ${networkDownlink}` },
+      { type: 'output', content: `│ round_trip_time ....... ${networkRtt}` },
+      { type: 'header', content: '├─[ PAGE TIMING ]───────────────────────────────────────────┤' },
+      { type: 'output', content: `│ load_time_ms .......... ${typeof loadTime === 'number' ? loadTime : loadTime}` },
+      { type: 'output', content: `│ dom_ready_ms .......... ${typeof domReady === 'number' ? domReady : domReady}` },
+      { type: 'output', content: `│ timestamp ............. ${new Date().toISOString()}` },
       { type: 'header', content: '└───────────────────────────────────────────────────────────┘' },
       { type: 'output', content: '' },
     ]);
@@ -411,7 +430,7 @@ const Admin = () => {
           <span className="hidden sm:inline text-[hsl(120_50%_55%)]">tty/ghost0</span>
         </div>
         <div className="hidden md:block tracking-[0.3em] text-[hsl(120_100%_50%)]">
-          ▰ MEHUL // ROOT TERMINAL ▰
+          ▰ ADMIN ROOT TERMINAL ▰
         </div>
         <div className="flex items-center gap-3">
           <span className="text-[hsl(120_50%_55%)]">
